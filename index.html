@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AAC</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* ================= APPLE COLOR EMOJI ================= */
+@font-face {
+  font-family: 'Apple Color Emoji';
+  src: url('./fonts/AppleColorEmoji.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root{
+  --bg:#f4f4f7; --fg:#111; --card:#fff; --border:#cfcfd6;
+  --accent:#2563eb; --muted:#6b7280; --danger:#dc2626;
+  --gap:8px; --radius:14px; --fs:1;
+}
+body[data-contrast="high"]{
+  --bg:#000; --fg:#fff; --card:#000; --border:#fff;
+  --accent:#ffee00; --muted:#fff; --danger:#ff5252;
+}
+body[data-contrast="dark"]{
+  --bg:#121216; --fg:#eee; --card:#1e1e24; --border:#3a3a44;
+  --accent:#6aa8ff; --muted:#9aa0a6; --danger:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  height:100dvh; display:flex; flex-direction:column;
+  background:var(--bg); color:var(--fg);
+  font-family:'Apple Color Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+
+/* ================= header ================= */
+#header{
+  display:flex; align-items:center; gap:6px; padding:6px 8px;
+  border-bottom:1px solid var(--border); flex:0 0 auto;
+}
+#header .icon{
+  width:44px;height:44px;border-radius:12px;font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card); border:1px solid var(--border);
+}
+#header .icon:active{transform:scale(.94)}
+#boardName{
+  flex:1;text-align:center;font-weight:600;font-size:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--muted);
+}
+
+/* ================= main ================= */
+#main{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+#boardsView, #typingView, #appSettingsView{
+  flex:1 1 auto; min-height:0; display:none; flex-direction:column;
+}
+body[data-tab="boards"] #boardsView,
+body[data-tab="board-settings"] #boardsView{ display:flex; }
+body[data-tab="text"] #typingView{ display:flex; }
+body[data-tab="app-settings"] #appSettingsView{ display:flex; overflow-y:auto; }
+
+body[data-tab="text"] #header,
+body[data-tab="app-settings"] #header{ display:none; }
+
+/* ================= полоса фразы ================= */
+#phraseBar{
+  display:flex; gap:6px; padding:6px 8px; flex:0 0 auto;
+  border-bottom:1px solid var(--border);
+}
+body[data-tab="board-settings"] #phraseBar{ display:none; }
+#phrase{
+  flex:1; min-height:48px; max-height:96px; overflow-y:auto;
+  background:var(--card); border:2px solid var(--border);
+  border-radius:12px; padding:10px 12px; font-size:18px; line-height:1.25;
+  display:flex; align-items:center; word-break:break-word;
+  font-family:'Apple Color Emoji', system-ui, sans-serif;
+}
+#phrase.empty{color:var(--muted);font-style:italic;font-size:15px}
+#phraseBar .icon{
+  width:48px;height:48px;border-radius:12px;font-size:20px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--border);
+}
+#btnSpeak{background:var(--accent)!important;color:#fff;border-color:var(--accent)!important}
+
+/* ================= панель настроек борда ================= */
+#editPanel{
+  display:none; flex-direction:column; flex:0 0 auto;
+  border-bottom:1px solid var(--border);
+  background:rgba(127,127,127,.08);
+}
+body[data-tab="board-settings"] #editPanel{ display:flex; }
+
+#lockPanel{
+  display:none; flex-direction:column; align-items:center;
+  padding:16px; gap:10px;
+}
+body[data-locked="1"] #lockPanel{ display:flex; }
+body[data-locked="1"] #toolsPanel{ display:none; }
+
+#btnLockBig{
+  min-height:56px; padding:0 24px; border-radius:14px;
+  background:var(--card); border:2px solid var(--border);
+  font-size:16px; font-weight:600;
+  display:flex; align-items:center; gap:10px;
+}
+#btnLockBig:active{ transform:scale(.96); }
+#lockPanel .hint{ color:var(--muted); font-size:13px; text-align:center; }
+
+#toolsPanel{
+  display:flex; flex-wrap:wrap; gap:8px; padding:8px; align-items:center;
+}
+#toolsPanel button{
+  min-height:38px; padding:0 12px; border-radius:10px;
+  background:var(--card); border:1px solid var(--border); font-size:14px;
+}
+#toolsPanel button.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.slider{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+.slider input{ width:80px; }
+
+/* ================= сетка ================= */
+#grid{
+  flex:1 1 auto; min-height:0; display:grid;
+  gap:var(--gap); padding:var(--gap); overflow:auto;
+}
+.card{
+  position:relative; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:4px;
+  background:var(--card); color:var(--fg);
+  border:2px solid var(--border); border-radius:var(--radius);
+  overflow:hidden; user-select:none; padding:4px;
+  font-size:calc(var(--fs)*1rem);
+  touch-action:manipulation;
+}
+.card:active{transform:scale(.97);filter:brightness(.93)}
+body[data-move="1"] .card:active{ transform:none; filter:none; }
+body[data-tab="board-settings"][data-move="1"] .card{
+  touch-action:none; cursor:grab;
+  outline:2px dashed var(--accent); outline-offset:-6px;
+}
+.card.drop-target{ outline:3px solid var(--accent)!important; outline-offset:-3px!important; }
+.card .emoji{ 
+  font-family:'Apple Color Emoji', sans-serif;
+  font-size:calc(var(--fs)*2.2rem); line-height:1; 
+}
+.card .label{
+  font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size:calc(var(--fs)*1rem); font-weight:600; text-align:center;
+  line-height:1.1; padding:0 2px; word-break:break-word;
+}
+.card .badge{
+  position:absolute; top:4px; right:4px; font-size:13px; opacity:.85;
+}
+
+/* ================= вкладка "Текст" ================= */
+#typingView{ padding:8px; gap:8px; }
+#typingInput{
+  flex:1 1 auto; min-height:0; width:100%; resize:none;
+  background:var(--card); color:var(--fg);
+  border:2px solid var(--border); border-radius:14px;
+  padding:14px 16px; outline:none;
+  font-family:'Apple Color Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size:calc(var(--fs)*1.5rem);
+  line-height:1.35;
+}
+#typingInput::placeholder{ color:var(--muted); opacity:.7; }
+#typingBar{ flex:0 0 auto; display:flex; gap:6px; align-items:center; }
+#typingBar .icon{
+  width:56px;height:56px;border-radius:14px;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card); border:1px solid var(--border);
+}
+#btnTypeSpeak{
+  flex:1; width:auto!important;
+  background:var(--accent)!important; color:#fff!important;
+  border-color:var(--accent)!important;
+  font-weight:700; font-size:18px;
+}
+#btnTypeLang{
+  width:auto!important; padding:0 12px!important; min-width:64px;
+  font-weight:700; font-size:14px;
+}
+
+/* ================= вкладка "Настройки приложения" ================= */
+#appSettingsView{ padding:12px; gap:12px; flex-direction:column; }
+#appSettingsView .panel{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;
+}
+#appSettingsView .panel h2{
+  margin:0 0 4px; font-size:15px; color:var(--muted); font-weight:600;
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.field{ display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
+.field select{
+  min-height:44px; padding:0 12px; border-radius:10px; font-size:16px;
+  background:var(--bg); color:var(--fg); border:1px solid var(--border);
+}
+.field input[type=range]{ width:100%; }
+.check{ display:flex; align-items:center; gap:8px; font-size:15px; color:var(--fg); }
+.btn{
+  min-height:44px; padding:0 16px; border-radius:12px;
+  background:var(--bg); color:var(--fg);
+  border:1px solid var(--border); font-size:15px;
+}
+.btn.primary{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn.danger{ color:var(--danger); }
+.row{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ================= нижнее меню ================= */
+#bottomNav{
+  display:flex; flex:0 0 auto;
+  border-top:1px solid var(--border);
+  background:var(--bg); padding:4px;
+  gap:4px;
+  padding-bottom:calc(4px + env(safe-area-inset-bottom));
+}
+#bottomNav button{
+  flex:1; min-height:60px; min-width:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:2px; padding:4px 2px;
+  border-radius:10px; border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  font-size:10px; font-weight:500; line-height:1.05;
+  text-align:center;
+}
+#bottomNav button .ic{ font-size:22px; line-height:1; }
+#bottomNav button .lb{
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+#bottomNav button.active{
+  background:var(--card); border-color:var(--border);
+  color:var(--accent); font-weight:700;
+}
+
+/* ================= диалоги ================= */
+dialog{
+  border:none;border-radius:16px;padding:0;width:min(520px,94vw);
+  max-height:90dvh;background:var(--bg);color:var(--fg);
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg-head{
+  padding:14px 16px;font-weight:700;font-size:17px;
+  border-bottom:1px solid var(--border);
+}
+.dlg-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:60dvh}
+.dlg-foot{
+  display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);
+  flex-wrap:wrap;justify-content:flex-end;
+}
+.dlg-foot button{
+  min-height:44px;padding:0 16px;border-radius:12px;
+  background:var(--card);border:1px solid var(--border);
+}
+.dlg-foot .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dlg-foot .danger{color:var(--danger)}
+.dlg-body input[type=text],.dlg-body select{
+  min-height:44px;padding:0 12px;border-radius:10px;font-size:16px;
+  background:var(--card);color:var(--fg);border:1px solid var(--border);
+}
+.dlg-body input[type=color]{
+  width:100%;height:44px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);
+}
+.dlg-body .field{ color:var(--muted); }
+
+/* пикер эмодзи */
+.emoji-picker{
+  display:grid; grid-template-columns:repeat(8,1fr); gap:2px;
+  max-height:190px; overflow-y:auto; padding:6px;
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+}
+.emoji-picker button{
+  font-family:'Apple Color Emoji', sans-serif;
+  font-size:22px; aspect-ratio:1; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+}
+.emoji-picker button:active{ background:var(--border); }
+
+/* призрак при перетаскивании */
+.drag-ghost{
+  box-shadow:0 12px 30px rgba(0,0,0,.3);
+  pointer-events:none!important;
+}
+
+/* тост */
+#toast{
+  position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);
+  background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:9999;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body data-contrast="normal" data-tab="boards" data-locked="1" data-move="0">
+
+<header id="header">
+  <button class="icon" id="btnHome" title="Домой">🏠</button>
+  <button class="icon" id="btnBack" title="Назад">←</button>
+  <div id="boardName">Главная</div>
+</header>
+
+<main id="main">
+
+  <!-- ================ ДОСКИ ================ -->
+  <div id="boardsView">
+    <div id="phraseBar">
+      <div id="phrase" class="empty">…</div>
+      <button class="icon" id="btnSpeak" title="Говорить">🔊</button>
+      <button class="icon" id="btnBackspace" title="Стереть символ">⌫</button>
+      <button class="icon" id="btnClear" title="Стереть всё">🧹</button>
+    </div>
+
+    <div id="editPanel">
+      <div id="lockPanel">
+        <button id="btnLockBig">🔒 Разблокировать</button>
+        <div class="hint">Нажми 5 раз, чтобы открыть настройки борда</div>
+      </div>
+
+      <div id="toolsPanel">
+        <div class="slider">Столбцы <input type="range" id="rCols" min="1" max="8" value="4"></div>
+        <div class="slider">Строки <input type="range" id="rRows" min="1" max="8" value="4"></div>
+        <button id="btnAddCard">➕ Карточка</button>
+        <button id="btnAddFolder">📁 Папка</button>
+        <button id="btnMove">✥ Двигать</button>
+        <button id="btnLockAgain" style="margin-left:auto" title="Заблокировать">🔓</button>
+      </div>
+    </div>
+
+    <div id="grid"></div>
+  </div>
+
+  <!-- ================ ТЕКСТ ================ -->
+  <div id="typingView">
+    <textarea id="typingInput"
+      placeholder="Начни печатать…"
+      autocapitalize="sentences"
+      autocomplete="off"
+      autocorrect="on"
+      spellcheck="true"
+      enterkeyhint="enter"></textarea>
+    <div id="typingBar">
+      <button class="icon" id="btnTypeLang" title="Язык озвучки">RU</button>
+      <button class="icon" id="btnTypeBackspace" title="Стереть символ">⌫</button>
+      <button class="icon" id="btnTypeClear" title="Стереть всё">🧹</button>
+      <button class="icon" id="btnTypeSpeak" title="Сказать">🔊 Сказать</button>
+    </div>
+  </div>
+
+  <!-- ================ НАСТРОЙКИ ПРИЛОЖЕНИЯ ================ -->
+  <div id="appSettingsView">
+    <div class="panel">
+      <h2>Голос</h2>
+      <label class="field">Язык озвучки по умолчанию
+        <select id="stLang">
+          <option value="ru">русский</option>
+          <option value="en">english</option>
+        </select>
+      </label>
+      <label class="field">Скорость голоса
+        <input type="range" id="stRate" min="0.5" max="2" step="0.05">
+      </label>
+      <label class="field">Высота голоса
+        <input type="range" id="stPitch" min="0" max="2" step="0.05">
+      </label>
+      <div class="row">
+        <button class="btn" id="stTest">🔊 Проверить голос</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Отображение</h2>
+      <label class="field">Размер текста
+        <input type="range" id="stFs" min="0.7" max="1.8" step="0.05">
+      </label>
+      <label class="field">Контраст
+        <select id="stContrast">
+          <option value="normal">обычный</option>
+          <option value="dark">тёмный</option>
+          <option value="high">высокий контраст</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="panel">
+      <h2>Ощущения</h2>
+      <label class="check"><input type="checkbox" id="stVibrate"> Вибрация при нажатии на карточку</label>
+      <label class="check"><input type="checkbox" id="stSpeakTap"> Озвучивать слово сразу при нажатии</label>
+    </div>
+
+    <div class="panel">
+      <h2>Резервная копия</h2>
+      <div class="row">
+        <button class="btn" id="stExport">📤 Экспорт JSON</button>
+        <button class="btn" id="stImport">📥 Импорт JSON</button>
+        <button class="btn" id="stPdf">🖨 PDF</button>
+      </div>
+      <input type="file" id="stImportFile" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="panel">
+      <h2>Опасная зона</h2>
+      <button class="btn danger" id="stReset">Сбросить всё (удалить доски и настройки)</button>
+    </div>
+  </div>
+</main>
+
+<!-- ================ НИЖНЕЕ МЕНЮ ================ -->
+<nav id="bottomNav">
+  <button data-tab="boards" class="active">
+    <span class="ic">📋</span><span class="lb">Борд</span>
+  </button>
+  <button data-tab="board-settings">
+    <span class="ic">✏️</span><span class="lb">Настройки борда</span>
+  </button>
+  <button data-tab="text">
+    <span class="ic">⌨️</span><span class="lb">Текст</span>
+  </button>
+  <button data-tab="app-settings">
+    <span class="ic">⚙️</span><span class="lb">Настройки приложения</span>
+  </button>
+</nav>
+
+<!-- ================ РЕДАКТОР КАРТОЧКИ ================ -->
+<dialog id="dlgEdit">
+  <div class="dlg-head" id="edTitle">Карточка</div>
+  <div class="dlg-body">
+    <label class="field">Подпись
+      <input type="text" id="edLabel" autocomplete="off">
+    </label>
+    <label class="field" id="edSpeakRow">Произношение
+      <input type="text" id="edSpeak" autocomplete="off">
+    </label>
+    <label class="field">Эмодзи
+      <div class="emoji-picker" id="edEmojiPicker"></div>
+      <input type="text" id="edEmoji" maxlength="8" autocomplete="off" placeholder="или введи вручную">
+    </label>
+    <label class="field" id="edLangRow">Язык озвучки
+      <select id="edLang">
+        <option value="">как в настройках</option>
+        <option value="ru">русский</option>
+        <option value="en">english</option>
+      </select>
+    </label>
+    <label class="field">Цвет фона
+      <input type="color" id="edColor" value="#ffffff">
+    </label>
+  </div>
+  <div class="dlg-foot">
+    <button class="danger" id="edDelete">Удалить</button>
+    <button id="edCancel">Отмена</button>
+    <button class="primary" id="edSave">Сохранить</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Хранилище
+   ========================================================= */
+const DB_NAME='aac-db', STORE='kv';
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(STORE);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function dbGet(k){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const t=db.transaction(STORE,'readonly').objectStore(STORE).get(k);
+    t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error);
+  });
+}
+async function dbSet(k,v){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);
+    t.onsuccess=()=>res(); t.onerror=()=>rej(t.error);
+  });
+}
+
+/* =========================================================
+   Состояние
+   ========================================================= */
+const uid = ()=>Math.random().toString(36).slice(2,9);
+
+function defaultState(){
+  return {
+    version:1,
+    settings:{
+      rows:4, cols:4, fontScale:1, contrast:'normal',
+      rate:1, pitch:1, vibrate:true, lang:'ru', speakOnTap:true
+    },
+    boards:{
+      root:{
+        id:'root', name:'Главная', rows:4, cols:4,
+        items:[
+          {id:uid(),kind:'word',label:'да',   speak:'да',                    emoji:'✅',color:'#2e7d32'},
+          {id:uid(),kind:'word',label:'нет',  speak:'нет',                   emoji:'❌',color:'#c62828'},
+          {id:uid(),kind:'word',label:'помоги',speak:'помоги мне, пожалуйста',emoji:'🆘',color:'#e65100'},
+          {id:uid(),kind:'word',label:'перерыв',speak:'мне нужен перерыв',    emoji:'⏸️',color:'#1565c0'},
+          {id:uid(),kind:'word',label:'ещё',  speak:'ещё',                   emoji:'➕',color:'#6a1b9a'},
+          {id:uid(),kind:'word',label:'стоп', speak:'стоп',                  emoji:'✋',color:'#ad1457'},
+          {id:uid(),kind:'word',label:'подожди',speak:'подожди, пожалуйста', emoji:'⏳',color:'#00695c'},
+          {id:uid(),kind:'word',label:'не хочу',speak:'я не хочу',           emoji:'🚫',color:'#4e342e'}
+        ]
+      }
+    },
+    current:'root',
+    history:[],
+    typing:''
+  };
+}
+
+let state = defaultState();
+let phrase = '';
+let unlocked = false;
+let moveMode = false;
+let editing = null;
+let dragInfo = null;
+
+/* =========================================================
+   Сохранение
+   ========================================================= */
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async ()=>{
+    try{ await dbSet('state', state); }
+    catch(e){ toast('Не удалось сохранить: '+e.message); }
+  },150);
+}
+
+/* =========================================================
+   TTS
+   ========================================================= */
+let voices=[];
+function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+loadVoices();
+if(window.speechSynthesis) speechSynthesis.onvoiceschanged = loadVoices;
+
+let primed=false;
+function primeSpeech(){
+  if(primed || !window.speechSynthesis) return;
+  primed=true;
+  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+}
+function pickVoice(lang){
+  const pre = lang==='en' ? 'en' : 'ru';
+  return voices.find(v=>v.lang.toLowerCase().startsWith(pre)) || null;
+}
+function speak(text, lang){
+  if(!text || !window.speechSynthesis) return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u = new SpeechSynthesisUtterance(text);
+  const L = lang || state.settings.lang;
+  const v = pickVoice(L);
+  if(v) u.voice = v;
+  u.lang  = v ? v.lang : (L==='en' ? 'en-US' : 'ru-RU');
+  u.rate  = state.settings.rate;
+  u.pitch = state.settings.pitch;
+  speechSynthesis.speak(u);
+}
+function buzz(){
+  if(state.settings.vibrate && navigator.vibrate) navigator.vibrate(12);
+}
+
+/* =========================================================
+   Утилиты
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function contrastText(hex){
+  const h = hex.replace('#','');
+  const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  const lum = (0.299*r + 0.587*g + 0.114*b)/255;
+  return lum>0.6 ? '#111' : '#fff';
+}
+
+let toastTimer=null;
+function toast(msg){
+  const t=$('#toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* =========================================================
+   Отрисовка
+   ========================================================= */
+const gridEl = $('#grid');
+
+function currentBoard(){ return state.boards[state.current] || state.boards.root; }
+
+function render(){
+  document.body.dataset.contrast = state.settings.contrast;
+  document.body.dataset.locked = unlocked ? '0' : '1';
+  document.body.dataset.move = moveMode ? '1' : '0';
+  document.documentElement.style.setProperty('--fs', state.settings.fontScale);
+
+  const b = currentBoard();
+  $('#boardName').textContent = b.name || '';
+
+  const p=$('#phrase');
+  p.textContent = phrase || '…';
+  p.classList.toggle('empty', !phrase);
+
+  $('#rCols').value = b.cols;
+  $('#rRows').value = b.rows;
+  $('#btnMove').classList.toggle('active', moveMode);
+
+  gridEl.style.gridTemplateColumns = `repeat(${b.cols},minmax(0,1fr))`;
+  gridEl.style.gridTemplateRows    = `repeat(${b.rows},minmax(0,1fr))`;
+  gridEl.style.gridAutoRows        = 'minmax(0,1fr)';
+  gridEl.innerHTML='';
+  b.items.forEach(it=>gridEl.appendChild(makeCard(it)));
+
+  updateTypeLangLabel();
+}
+
+function makeCard(item){
+  const el=document.createElement('button');
+  el.className='card';
+  el.dataset.id = item.id;
+  if(item.color){
+    el.style.background=item.color;
+    el.style.color=contrastText(item.color);
+    el.style.borderColor=item.color;
+  }
+
+  if(item.emoji){
+    const s=document.createElement('span');
+    s.className='emoji'; s.textContent=item.emoji;
+    el.appendChild(s);
+  }
+  if(item.label){
+    const l=document.createElement('span');
+    l.className='label'; l.textContent=item.label;
+    el.appendChild(l);
+  }
+  if(document.body.dataset.tab==='board-settings' && unlocked){
+    const bd=document.createElement('span');
+    bd.className='badge'; bd.textContent = item.kind==='folder' ? '📁' : '✏️';
+    el.appendChild(bd);
+  }
+
+  el.addEventListener('click', ()=>{
+    primeSpeech(); buzz();
+
+    if(document.body.dataset.tab === 'board-settings'){
+      if(!unlocked) return;
+      if(moveMode) return;
+      openEditor(item, state.current, false);
+      return;
+    }
+
+    if(item.kind==='folder'){ openBoard(item.boardId); return; }
+    const txt = item.speak || item.label || '';
+    if(!txt) return;
+    phrase = phrase ? phrase+' '+txt : txt;
+    render();
+    if(state.settings.speakOnTap) speak(txt, item.lang||'');
+  });
+
+  attachDrag(el, item);
+  return el;
+}
+
+/* =========================================================
+   Перетаскивание
+   ========================================================= */
+function attachDrag(el, item){
+  el.addEventListener('pointerdown', e=>{
+    if(document.body.dataset.tab !== 'board-settings') return;
+    if(!unlocked || !moveMode) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const rect = el.getBoundingClientRect();
+    const ghost = el.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.style.cssText = `
+      position:fixed; z-index:9999;
+      left:${rect.left}px; top:${rect.top}px;
+      width:${rect.width}px; height:${rect.height}px;
+      opacity:.9; transform:scale(1.06);
+      margin:0; pointer-events:none;
+    `;
+    document.body.appendChild(ghost);
+    dragInfo = { item, el, ghost, dx: e.clientX-rect.left, dy: e.clientY-rect.top };
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    e.preventDefault();
+  });
+
+  el.addEventListener('pointermove', e=>{
+    if(!dragInfo || dragInfo.el !== el) return;
+    dragInfo.ghost.style.left = (e.clientX - dragInfo.dx) + 'px';
+    dragInfo.ghost.style.top  = (e.clientY - dragInfo.dy) + 'px';
+
+    document.querySelectorAll('.drop-target').forEach(c=>c.classList.remove('drop-target'));
+    const target = elementAt(e.clientX, e.clientY);
+    if(target && target !== el) target.classList.add('drop-target');
+  });
+
+  const finish = (e)=>{
+    if(!dragInfo || dragInfo.el !== el) return;
+    const target = (e && typeof e.clientX === 'number')
+      ? elementAt(e.clientX, e.clientY)
+      : null;
+    const src = dragInfo;
+    dragInfo = null;
+    try{ src.ghost.remove(); }catch(_){}
+    document.querySelectorAll('.drop-target').forEach(c=>c.classList.remove('drop-target'));
+
+    if(!target || target === el) return;
+
+    const board = currentBoard();
+    const srcIdx = board.items.findIndex(x=>x.id === src.item.id);
+    const dstIdx = board.items.findIndex(x=>x.id === target.dataset.id);
+    if(srcIdx < 0 || dstIdx < 0 || srcIdx === dstIdx) return;
+    [board.items[srcIdx], board.items[dstIdx]] = [board.items[dstIdx], board.items[srcIdx]];
+    save(); render();
+  };
+
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', finish);
+}
+
+function elementAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest('.card') : null;
+}
+
+/* =========================================================
+   Навигация
+   ========================================================= */
+function openBoard(id){
+  if(!state.boards[id]) return;
+  if(id === state.current) return;
+  state.history.push(state.current);
+  state.current = id;
+  save(); render();
+}
+function goHome(){
+  if(state.current==='root'){ state.history=[]; return; }
+  state.current='root'; state.history=[];
+  save(); render();
+}
+function goBack(){
+  if(!state.history.length){ goHome(); return; }
+  state.current = state.history.pop();
+  save(); render();
+}
+$('#btnHome').onclick = ()=>{ primeSpeech(); buzz(); goHome(); };
+$('#btnBack').onclick = ()=>{ primeSpeech(); buzz(); goBack(); };
+
+/* =========================================================
+   Фраза
+   ========================================================= */
+$('#btnSpeak').onclick = ()=>{ primeSpeech(); buzz(); speak(phrase); };
+$('#btnBackspace').onclick = ()=>{
+  buzz();
+  phrase = phrase.slice(0,-1);
+  if(phrase.endsWith(' ')) phrase = phrase.slice(0,-1);
+  render();
+};
+$('#btnClear').onclick = ()=>{ buzz(); phrase=''; render(); };
+
+/* =========================================================
+   Замок
+   ========================================================= */
+let lockTaps=0, lockTimer=null;
+$('#btnLockBig').onclick = ()=>{
+  buzz();
+  lockTaps++;
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(()=>{ lockTaps=0; }, 2500);
+  if(lockTaps >= 5){
+    lockTaps=0; unlocked=true;
+    render(); toast('Редактура разблокирована');
+  } else {
+    toast('Ещё '+(5-lockTaps)+' нажатий');
+  }
+};
+$('#btnLockAgain').onclick = ()=>{
+  buzz();
+  unlocked=false; moveMode=false;
+  render(); toast('Заблокировано');
+};
+
+/* =========================================================
+   Настройки борда
+   ========================================================= */
+function applyGridSetting(){
+  if(!unlocked) return;
+  const b = currentBoard();
+  b.cols = +$('#rCols').value;
+  b.rows = +$('#rRows').value;
+  save(); render();
+}
+$('#rCols').oninput = applyGridSetting;
+$('#rRows').oninput = applyGridSetting;
+
+$('#btnAddCard').onclick = ()=>{
+  if(!unlocked) return;
+  const item = {id:uid(),kind:'word',label:'слово',speak:'слово',emoji:'',color:''};
+  openEditor(item, state.current, true);
+};
+$('#btnAddFolder').onclick = ()=>{
+  if(!unlocked) return;
+  const bid = uid();
+  const b = currentBoard();
+  state.boards[bid] = {id:bid, name:'Папка', rows:b.rows, cols:b.cols, items:[]};
+  const item = {id:uid(),kind:'folder',label:'папка',boardId:bid,emoji:'📁',color:''};
+  openEditor(item, state.current, true);
+};
+$('#btnMove').onclick = ()=>{
+  if(!unlocked) return;
+  buzz();
+  moveMode = !moveMode;
+  render();
+  toast(moveMode ? 'Двигать: перетаскивай карточки' : 'Двигать выключено');
+};
+
+/* =========================================================
+   Редактор карточки
+   ========================================================= */
+const dlg = $('#dlgEdit');
+
+const COMMON_EMOJIS = [
+  '✅','❌','🆘','⏸️','➕','✋','⏳','🚫',
+  '👍','👎','🙏','❤️','😊','😢','😡','😴',
+  '😨','😍','🤔','😎','🤗','😤','🤢','🥱',
+  '🍎','🍞','🍕','🍔','🍟','🍫','🍪','🍩',
+  '💧','🥛','☕','🧃','🍵','🥤','🍺','🍷',
+  '🚽','🛁','🛏️','🏠','🏫','🏥','🛒','🚗',
+  '🚶','🏃','🧍','🧎','👨','👩','👦','👧',
+  '📚','✏️','📝','📱','💻','🎮','🎵','📺',
+  '🐕','🐈','🐦','🌳','🌞','🌧️','❄️','⭐'
+];
+
+(function buildEmojiPicker(){
+  const wrap = $('#edEmojiPicker');
+  COMMON_EMOJIS.forEach(e=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = e;
+    b.onclick = ()=>{
+      if(!editing) return;
+      $('#edEmoji').value = e;
+      editing.item.emoji = e;
+    };
+    wrap.appendChild(b);
+  });
+})();
+
+function openEditor(item, boardId, isNew){
+  editing = { item: {...item}, boardId, isNew };
+  const it = editing.item;
+  const isFolder = it.kind === 'folder';
+
+  $('#edTitle').textContent = isNew
+    ? (isFolder ? 'Новая папка' : 'Новая карточка')
+    : (isFolder ? 'Папка' : 'Карточка');
+
+  $('#edLabel').value = it.label || '';
+  $('#edSpeak').value = it.speak || '';
+  $('#edSpeakRow').style.display = isFolder ? 'none' : '';
+  $('#edLangRow').style.display  = isFolder ? 'none' : '';
+  $('#edLang').value = it.lang || '';
+  $('#edEmoji').value = it.emoji || '';
+  $('#edColor').value = it.color || '#ffffff';
+
+  dlg.showModal();
+}
+
+$('#edLabel').oninput = e=>{ if(editing) editing.item.label = e.target.value; };
+$('#edSpeak').oninput = e=>{ if(editing) editing.item.speak = e.target.value; };
+$('#edLang').onchange = e=>{ if(editing) editing.item.lang  = e.target.value; };
+$('#edEmoji').oninput = e=>{ if(editing) editing.item.emoji = e.target.value; };
+$('#edColor').oninput = e=>{ if(editing) editing.item.color = e.target.value; };
+
+$('#edSave').onclick = ()=>{
+  if(!editing) return;
+  const it = editing.item;
+  if(!it.label) it.label = 'без подписи';
+  if(it.kind !== 'folder' && !it.speak) it.speak = it.label;
+
+  const board = state.boards[editing.boardId];
+  if(!board){ dlg.close(); editing=null; return; }
+
+  if(it.kind === 'folder'){
+    const fb = state.boards[it.boardId];
+    if(fb) fb.name = it.label;
+  }
+
+  if(editing.isNew){
+    board.items.push(it);
+  } else {
+    const idx = board.items.findIndex(x=>x.id === it.id);
+    if(idx >= 0) board.items[idx] = it;
+  }
+  editing = null;
+  dlg.close();
+  save(); render();
+};
+
+$('#edCancel').onclick = ()=>{ editing=null; dlg.close(); };
+
+$('#edDelete').onclick = ()=>{
+  if(!editing) return;
+  if(!confirm('Удалить?')) return;
+  const it = editing.item;
+  const board = state.boards[editing.boardId];
+  if(board) board.items = board.items.filter(x=>x.id !== it.id);
+  editing = null;
+  dlg.close();
+  pruneBoards();
+  save(); render();
+};
+
+function pruneBoards(){
+  const reachable = new Set(['root']);
+  const stack = ['root'];
+  while(stack.length){
+    const b = state.boards[stack.pop()];
+    if(!b) continue;
+    b.items.forEach(it=>{
+      if(it.kind==='folder' && it.boardId && state.boards[it.boardId] && !reachable.has(it.boardId)){
+        reachable.add(it.boardId); stack.push(it.boardId);
+      }
+    });
+  }
+  Object.keys(state.boards).forEach(id=>{ if(!reachable.has(id)) delete state.boards[id]; });
+  if(!state.boards[state.current]) state.current='root';
+  state.history = state.history.filter(id=>state.boards[id]);
+}
+
+/* =========================================================
+   Вкладки
+   ========================================================= */
+function setTab(name){
+  document.body.dataset.tab = name;
+  document.querySelectorAll('#bottomNav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+
+  if(name === 'text'){
+    setTimeout(()=>{ $('#typingInput').focus(); }, 60);
+  }
+  render();
+}
+
+document.querySelectorAll('#bottomNav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    buzz();
+    setTab(b.dataset.tab);
+  });
+});
+
+/* =========================================================
+   Вкладка "Текст"
+   ========================================================= */
+const typingInput = $('#typingInput');
+
+function updateTypeLangLabel(){
+  $('#btnTypeLang').textContent = (state.settings.lang||'ru').toUpperCase();
+}
+
+typingInput.addEventListener('input', ()=>{
+  state.typing = typingInput.value;
+  save();
+});
+
+typingInput.addEventListener('keydown', e=>{
+  if((e.ctrlKey || e.metaKey) && e.key==='Enter'){
+    e.preventDefault();
+    doTypeSpeak();
+  }
+});
+
+function doTypeSpeak(){
+  primeSpeech(); buzz();
+  const txt = typingInput.value.trim();
+  if(!txt){ toast('Пусто'); return; }
+  speak(txt, state.settings.lang);
+  const b = $('#btnTypeSpeak');
+  b.style.filter = 'brightness(1.25)';
+  setTimeout(()=>{ b.style.filter=''; }, 150);
+}
+
+$('#btnTypeSpeak').onclick = doTypeSpeak;
+$('#btnTypeBackspace').onclick = ()=>{
+  buzz();
+  const v = typingInput.value;
+  if(!v) return;
+  typingInput.value = v.slice(0,-1);
+  state.typing = typingInput.value;
+  save();
+  typingInput.focus();
+};
+$('#btnTypeClear').onclick = ()=>{
+  buzz();
+  typingInput.value = '';
+  state.typing = '';
+  save();
+  typingInput.focus();
+};
+$('#btnTypeLang').onclick = ()=>{
+  buzz();
+  state.settings.lang = (state.settings.lang==='en') ? 'ru' : 'en';
+  save(); updateTypeLangLabel();
+  toast('Озвучка: ' + (state.settings.lang==='en' ? 'English' : 'Русский'));
+};
+
+/* =========================================================
+   Настройки приложения
+   ========================================================= */
+function syncSettingsUI(){
+  const s = state.settings;
+  $('#stLang').value = s.lang;
+  $('#stRate').value = s.rate;
+  $('#stPitch').value = s.pitch;
+  $('#stFs').value = s.fontScale;
+  $('#stContrast').value = s.contrast;
+  $('#stVibrate').checked = s.vibrate;
+  $('#stSpeakTap').checked = s.speakOnTap;
+}
+
+$('#stLang').onchange    = e=>{ state.settings.lang = e.target.value; save(); updateTypeLangLabel(); };
+$('#stRate').oninput     = e=>{ state.settings.rate = +e.target.value; save(); };
+$('#stPitch').oninput    = e=>{ state.settings.pitch = +e.target.value; save(); };
+$('#stFs').oninput       = e=>{ state.settings.fontScale = +e.target.value; save(); render(); };
+$('#stContrast').onchange= e=>{ state.settings.contrast = e.target.value; save(); render(); };
+$('#stVibrate').onchange = e=>{ state.settings.vibrate = e.target.checked; save(); };
+$('#stSpeakTap').onchange= e=>{ state.settings.speakOnTap = e.target.checked; save(); };
+$('#stTest').onclick     = ()=>{ primeSpeech(); speak(state.settings.lang==='en' ? 'This is my voice' : 'Это мой голос'); };
+
+/* ---------- экспорт JSON ---------- */
+function download(name, text, type){
+  const blob = new Blob([text], {type: type||'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+$('#stExport').onclick = ()=>{
+  const data = JSON.stringify(state, null, 2);
+  download('aac-board-'+new Date().toISOString().slice(0,10)+'.json', data);
+  toast('Экспортировано');
+};
+
+$('#stImport').onclick = ()=> $('#stImportFile').click();
+
+$('#stImportFile').onchange = async e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  try{
+    const txt = await f.text();
+    const data = JSON.parse(txt);
+    if(!data || !data.boards || !data.boards.root || !Array.isArray(data.boards.root.items)){
+      toast('Это не файл доски'); return;
+    }
+    if(!confirm('Заменить текущие доски импортированными?')) return;
+
+    state = {
+      version: data.version || 1,
+      settings: Object.assign(defaultState().settings, data.settings||{}),
+      boards: data.boards,
+      current: 'root',
+      history: [],
+      typing: data.typing || ''
+    };
+    typingInput.value = state.typing;
+    pruneBoards();
+    await dbSet('state', state);
+    syncSettingsUI();
+    render();
+    toast('Импортировано');
+  }catch(err){
+    toast('Ошибка импорта: '+err.message);
+  }
+  e.target.value='';
+};
+
+$('#stPdf').onclick = ()=>{
+  const b = currentBoard();
+  const cells = b.items.map(it=>{
+    const pic = it.emoji ? `<div class="e">${esc(it.emoji)}</div>` : '';
+    const style = it.color
+      ? `background:${it.color};color:${contrastText(it.color)};`
+      : '';
+    return `<div class="c" style="${style}">${pic}<div class="l">${esc(it.label||'')}</div></div>`;
+  }).join('');
+
+  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>${esc(b.name)}</title>
+<style>
+@page{size:A4;margin:10mm}
+body{font-family:'Apple Color Emoji', system-ui, sans-serif;color:#111;margin:0}
+h1{font-size:18pt;margin:0 0 6mm}
+.g{display:grid;grid-template-columns:repeat(${b.cols},1fr);gap:3mm}
+.c{border:1px solid #888;border-radius:3mm;padding:2mm;min-height:22mm;
+   display:flex;flex-direction:column;align-items:center;justify-content:center;
+   break-inside:avoid;page-break-inside:avoid;text-align:center}
+.e{font-family:'Apple Color Emoji', sans-serif; font-size:16pt;line-height:1}
+.l{font-family:system-ui, sans-serif; font-size:9pt;margin-top:1mm}
+</style></head><body>
+<h1>${esc(b.name)}</h1>
+<div class="g">${cells}</div>
+<script>window.onload=function(){setTimeout(function(){print();},250)}<\/script>
+</body></html>`;
+
+  const w = window.open('', '_blank');
+  if(!w){ toast('Разреши всплывающие окна для PDF'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+};
+
+$('#stReset').onclick = async ()=>{
+  if(!confirm('Удалить все доски и настройки? Это необратимо. Сначала сделай экспорт JSON.')) return;
+  state = defaultState();
+  await dbSet('state', state);
+  unlocked=false; moveMode=false; phrase='';
+  typingInput.value = '';
+  syncSettingsUI();
+  render();
+  toast('Сброшено');
+};
+
+/* =========================================================
+   Старт
+   ========================================================= */
+(async function boot(){
+  try{
+    const saved = await dbGet('state');
+    if(saved && saved.boards && saved.boards.root){
+      const d = defaultState();
+      state = {
+        version: saved.version || 1,
+        settings: Object.assign(d.settings, saved.settings||{}),
+        boards: saved.boards,
+        current: saved.boards[saved.current] ? saved.current : 'root',
+        history: [],
+        typing: saved.typing || ''
+      };
+    }
+  }catch(e){ /* первый запуск */ }
+
+  typingInput.value = state.typing || '';
+  syncSettingsUI();
+  render();
+  setTab('boards');
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
