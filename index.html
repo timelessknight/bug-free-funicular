@@ -5,59 +5,71 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AAC</title>
+<title>aac</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* ================= APPLE COLOR EMOJI ================= */
+/* ================= APPLE COLOR EMOJI (CDN) ================= */
 @font-face {
   font-family: 'Apple Color Emoji';
-  src: url('./fonts/AppleColorEmoji.ttf') format('truetype');
+  src: url('https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/fonts/AppleColorEmoji.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
+/* ================= THEMES ================= */
 :root{
   --bg:#f4f4f7; --fg:#111; --card:#fff; --border:#cfcfd6;
   --accent:#2563eb; --muted:#6b7280; --danger:#dc2626;
   --gap:8px; --radius:14px; --fs:1;
 }
-body[data-contrast="high"]{
-  --bg:#000; --fg:#fff; --card:#000; --border:#fff;
-  --accent:#ffee00; --muted:#fff; --danger:#ff5252;
-}
-body[data-contrast="dark"]{
+body[data-theme="dark"]{
   --bg:#121216; --fg:#eee; --card:#1e1e24; --border:#3a3a44;
   --accent:#6aa8ff; --muted:#9aa0a6; --danger:#ff6b6b;
 }
+body[data-theme="custom"]{
+  --bg:var(--custom-bg, #f4f4f7); --fg:#111; --card:#fff; --border:#cfcfd6;
+  --accent:#2563eb; --muted:#6b7280; --danger:#dc2626;
+}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{
   height:100dvh; display:flex; flex-direction:column;
   background:var(--bg); color:var(--fg);
-  font-family:'Apple Color Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:'Apple Color Emoji', system-ui, -apple-system, sans-serif;
   overflow:hidden;
+  font-size: calc(var(--fs) * 16px); /* Глобальный размер шрифта */
 }
+/* Все буквы маленькие, кроме полей ввода */
+body, button, div, span, h1, h2, h3, label { text-transform: lowercase; }
+input, textarea { text-transform: none; font-family: inherit; }
+
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
-/* ================= header ================= */
-#header{
+/* ================= ВЕРХНЯЯ ПАНЕЛЬ (ПУНКТ 4) ================= */
+#topBar{
   display:flex; align-items:center; gap:6px; padding:6px 8px;
   border-bottom:1px solid var(--border); flex:0 0 auto;
 }
-#header .icon{
-  width:44px;height:44px;border-radius:12px;font-size:20px;
+#topBar .icon{
+  width:44px;height:44px;border-radius:12px;font-size:calc(var(--fs)*1.2rem);
   display:flex;align-items:center;justify-content:center;
   background:var(--card); border:1px solid var(--border);
 }
-#header .icon:active{transform:scale(.94)}
-#boardName{
-  flex:1;text-align:center;font-weight:600;font-size:15px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  color:var(--muted);
+#phraseContainer{
+  flex:1; display:flex; gap:6px; align-items:center;
 }
+#phrase{
+  flex:1; min-height:44px; max-height:96px; overflow-y:auto;
+  background:var(--card); border:2px solid var(--border);
+  border-radius:12px; padding:10px 12px; font-size:calc(var(--fs)*1.1rem); line-height:1.25;
+  display:flex; align-items:center; word-break:break-word;
+}
+#phrase.empty{color:var(--muted);font-style:italic;font-size:calc(var(--fs)*0.9rem)}
+#btnSpeak{background:var(--accent)!important;color:#fff;border-color:var(--accent)!important}
 
-/* ================= main ================= */
+/* ================= ОСНОВНОЙ ЭКРАН ================= */
 #main{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
 #boardsView, #typingView, #appSettingsView{
   flex:1 1 auto; min-height:0; display:none; flex-direction:column;
@@ -67,66 +79,34 @@ body[data-tab="board-settings"] #boardsView{ display:flex; }
 body[data-tab="text"] #typingView{ display:flex; }
 body[data-tab="app-settings"] #appSettingsView{ display:flex; overflow-y:auto; }
 
-body[data-tab="text"] #header,
-body[data-tab="app-settings"] #header{ display:none; }
-
-/* ================= полоса фразы ================= */
-#phraseBar{
-  display:flex; gap:6px; padding:6px 8px; flex:0 0 auto;
-  border-bottom:1px solid var(--border);
-}
-body[data-tab="board-settings"] #phraseBar{ display:none; }
-#phrase{
-  flex:1; min-height:48px; max-height:96px; overflow-y:auto;
-  background:var(--card); border:2px solid var(--border);
-  border-radius:12px; padding:10px 12px; font-size:18px; line-height:1.25;
-  display:flex; align-items:center; word-break:break-word;
-  font-family:'Apple Color Emoji', system-ui, sans-serif;
-}
-#phrase.empty{color:var(--muted);font-style:italic;font-size:15px}
-#phraseBar .icon{
-  width:48px;height:48px;border-radius:12px;font-size:20px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--card);border:1px solid var(--border);
-}
-#btnSpeak{background:var(--accent)!important;color:#fff;border-color:var(--accent)!important}
-
-/* ================= панель настроек борда ================= */
+/* ================= ПАНЕЛЬ НАСТРОЕК БОРДА ================= */
 #editPanel{
   display:none; flex-direction:column; flex:0 0 auto;
-  border-bottom:1px solid var(--border);
-  background:rgba(127,127,127,.08);
+  border-bottom:1px solid var(--border); background:rgba(127,127,127,.08);
 }
 body[data-tab="board-settings"] #editPanel{ display:flex; }
-
-#lockPanel{
-  display:none; flex-direction:column; align-items:center;
-  padding:16px; gap:10px;
-}
+#lockPanel{ display:none; flex-direction:column; align-items:center; padding:16px; gap:10px; }
 body[data-locked="1"] #lockPanel{ display:flex; }
 body[data-locked="1"] #toolsPanel{ display:none; }
-
 #btnLockBig{
-  min-height:56px; padding:0 24px; border-radius:14px;
+  min-height:60px; padding:0 24px; border-radius:14px;
   background:var(--card); border:2px solid var(--border);
-  font-size:16px; font-weight:600;
+  font-size:calc(var(--fs)*1.1rem); font-weight:600;
   display:flex; align-items:center; gap:10px;
 }
 #btnLockBig:active{ transform:scale(.96); }
-#lockPanel .hint{ color:var(--muted); font-size:13px; text-align:center; }
+#lockPanel .hint{ color:var(--muted); font-size:calc(var(--fs)*0.9rem); text-align:center; }
 
-#toolsPanel{
-  display:flex; flex-wrap:wrap; gap:8px; padding:8px; align-items:center;
-}
+#toolsPanel{ display:flex; flex-wrap:wrap; gap:8px; padding:10px; align-items:center; }
 #toolsPanel button{
-  min-height:38px; padding:0 12px; border-radius:10px;
-  background:var(--card); border:1px solid var(--border); font-size:14px;
+  min-height:48px; padding:0 16px; border-radius:12px;
+  background:var(--card); border:1px solid var(--border); font-size:calc(var(--fs)*0.95rem);
 }
 #toolsPanel button.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
-.slider{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
-.slider input{ width:80px; }
+.slider{ display:flex; align-items:center; gap:8px; font-size:calc(var(--fs)*0.9rem); color:var(--muted); }
+.slider input{ width:100px; height: 30px; } /* Пункт 6: больше ползунки */
 
-/* ================= сетка ================= */
+/* ================= СЕТКА ================= */
 #grid{
   flex:1 1 auto; min-height:0; display:grid;
   gap:var(--gap); padding:var(--gap); overflow:auto;
@@ -147,384 +127,344 @@ body[data-tab="board-settings"][data-move="1"] .card{
   outline:2px dashed var(--accent); outline-offset:-6px;
 }
 .card.drop-target{ outline:3px solid var(--accent)!important; outline-offset:-3px!important; }
-.card .emoji{ 
-  font-family:'Apple Color Emoji', sans-serif;
-  font-size:calc(var(--fs)*2.2rem); line-height:1; 
-}
+.card .emoji{ font-family:'Apple Color Emoji', sans-serif; font-size:calc(var(--fs)*2.2rem); line-height:1; }
 .card .label{
-  font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size:calc(var(--fs)*1rem); font-weight:600; text-align:center;
   line-height:1.1; padding:0 2px; word-break:break-word;
 }
-.card .badge{
-  position:absolute; top:4px; right:4px; font-size:13px; opacity:.85;
-}
+.card .badge{ position:absolute; top:4px; right:4px; font-size:13px; opacity:.85; }
 
-/* ================= вкладка "Текст" ================= */
+/* ================= ВКЛАДКА ТЕКСТ ================= */
 #typingView{ padding:8px; gap:8px; }
 #typingInput{
   flex:1 1 auto; min-height:0; width:100%; resize:none;
   background:var(--card); color:var(--fg);
   border:2px solid var(--border); border-radius:14px;
   padding:14px 16px; outline:none;
-  font-family:'Apple Color Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size:calc(var(--fs)*1.5rem);
   line-height:1.35;
 }
-#typingInput::placeholder{ color:var(--muted); opacity:.7; }
 #typingBar{ flex:0 0 auto; display:flex; gap:6px; align-items:center; }
 #typingBar .icon{
-  width:56px;height:56px;border-radius:14px;font-size:22px;
+  width:56px;height:56px;border-radius:14px;font-size:calc(var(--fs)*1.3rem);
   display:flex;align-items:center;justify-content:center;
   background:var(--card); border:1px solid var(--border);
 }
 #btnTypeSpeak{
-  flex:1; width:auto!important;
-  background:var(--accent)!important; color:#fff!important;
-  border-color:var(--accent)!important;
-  font-weight:700; font-size:18px;
+  flex:1; width:auto!important; background:var(--accent)!important; color:#fff!important;
+  border-color:var(--accent)!important; font-weight:700; font-size:calc(var(--fs)*1.1rem);
 }
-#btnTypeLang{
-  width:auto!important; padding:0 12px!important; min-width:64px;
-  font-weight:700; font-size:14px;
-}
+#btnTypeLang{ width:auto!important; padding:0 12px!important; min-width:64px; font-weight:700; font-size:calc(var(--fs)*0.9rem); }
 
-/* ================= вкладка "Настройки приложения" ================= */
+/* ================= НАСТРОЙКИ ================= */
 #appSettingsView{ padding:12px; gap:12px; flex-direction:column; }
-#appSettingsView .panel{
+.panel{
   background:var(--card); border:1px solid var(--border);
   border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;
 }
-#appSettingsView .panel h2{
-  margin:0 0 4px; font-size:15px; color:var(--muted); font-weight:600;
-  text-transform:uppercase; letter-spacing:.5px;
+.panel h2{
+  margin:0 0 4px; font-size:calc(var(--fs)*0.9rem); color:var(--muted); font-weight:600;
+  letter-spacing:.5px;
 }
-.field{ display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
-.field select{
-  min-height:44px; padding:0 12px; border-radius:10px; font-size:16px;
+.field{ display:flex; flex-direction:column; gap:6px; font-size:calc(var(--fs)*0.9rem); color:var(--muted); }
+.field select, .field input[type=text]{
+  min-height:44px; padding:0 12px; border-radius:10px; font-size:calc(var(--fs)*1rem);
   background:var(--bg); color:var(--fg); border:1px solid var(--border);
 }
-.field input[type=range]{ width:100%; }
-.check{ display:flex; align-items:center; gap:8px; font-size:15px; color:var(--fg); }
+.field input[type=range]{ width:100%; height:30px; }
+.check{ display:flex; align-items:center; gap:8px; font-size:calc(var(--fs)*1rem); color:var(--fg); }
 .btn{
-  min-height:44px; padding:0 16px; border-radius:12px;
-  background:var(--bg); color:var(--fg);
-  border:1px solid var(--border); font-size:15px;
+  min-height:48px; padding:0 16px; border-radius:12px;
+  background:var(--bg); color:var(--fg); border:1px solid var(--border); font-size:calc(var(--fs)*1rem);
 }
 .btn.primary{ background:var(--accent); color:#fff; border-color:var(--accent); }
 .btn.danger{ color:var(--danger); }
 .row{ display:flex; gap:8px; flex-wrap:wrap; }
 
-/* ================= нижнее меню ================= */
+/* ================= НИЖНЕЕ МЕНЮ ================= */
 #bottomNav{
   display:flex; flex:0 0 auto;
-  border-top:1px solid var(--border);
-  background:var(--bg); padding:4px;
-  gap:4px;
+  border-top:1px solid var(--border); background:var(--bg); padding:4px; gap:4px;
   padding-bottom:calc(4px + env(safe-area-inset-bottom));
 }
 #bottomNav button{
   flex:1; min-height:60px; min-width:0;
-  display:flex; flex-direction:column;
-  align-items:center; justify-content:center;
-  gap:2px; padding:4px 2px;
-  border-radius:10px; border:1px solid transparent;
-  background:transparent;
-  color:var(--muted);
-  font-size:10px; font-weight:500; line-height:1.05;
-  text-align:center;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; padding:4px 2px; border-radius:10px; border:1px solid transparent;
+  background:transparent; color:var(--muted);
+  font-size:calc(var(--fs)*0.7rem); font-weight:500; line-height:1.05; text-align:center;
 }
-#bottomNav button .ic{ font-size:22px; line-height:1; }
-#bottomNav button .lb{
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
-}
+#bottomNav button .ic{ font-size:calc(var(--fs)*1.4rem); line-height:1; }
 #bottomNav button.active{
-  background:var(--card); border-color:var(--border);
-  color:var(--accent); font-weight:700;
+  background:var(--card); border-color:var(--border); color:var(--accent); font-weight:700;
 }
 
-/* ================= диалоги ================= */
+/* ================= ДИАЛОГИ И ПИКЕРЫ ================= */
 dialog{
   border:none;border-radius:16px;padding:0;width:min(520px,94vw);
   max-height:90dvh;background:var(--bg);color:var(--fg);
   box-shadow:0 20px 60px rgba(0,0,0,.35);
 }
 dialog::backdrop{background:rgba(0,0,0,.55)}
-.dlg-head{
-  padding:14px 16px;font-weight:700;font-size:17px;
-  border-bottom:1px solid var(--border);
-}
-.dlg-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:60dvh}
-.dlg-foot{
-  display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);
-  flex-wrap:wrap;justify-content:flex-end;
-}
+.dlg-head{ padding:14px 16px;font-weight:700;font-size:calc(var(--fs)*1.1rem); border-bottom:1px solid var(--border); }
+.dlg-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:65dvh}
+.dlg-foot{ display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border); flex-wrap:wrap;justify-content:flex-end; }
 .dlg-foot button{
-  min-height:44px;padding:0 16px;border-radius:12px;
-  background:var(--card);border:1px solid var(--border);
+  min-height:48px;padding:0 16px;border-radius:12px;
+  background:var(--card);border:1px solid var(--border); font-size:calc(var(--fs)*1rem);
 }
 .dlg-foot .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .dlg-foot .danger{color:var(--danger)}
 .dlg-body input[type=text],.dlg-body select{
-  min-height:44px;padding:0 12px;border-radius:10px;font-size:16px;
+  min-height:44px;padding:0 12px;border-radius:10px;font-size:calc(var(--fs)*1rem);
   background:var(--card);color:var(--fg);border:1px solid var(--border);
 }
-.dlg-body input[type=color]{
-  width:100%;height:44px;border-radius:10px;border:1px solid var(--border);
-  background:var(--card);
-}
-.dlg-body .field{ color:var(--muted); }
 
-/* пикер эмодзи */
-.emoji-picker{
-  display:grid; grid-template-columns:repeat(8,1fr); gap:2px;
-  max-height:190px; overflow-y:auto; padding:6px;
-  background:var(--card); border:1px solid var(--border); border-radius:10px;
-}
-.emoji-picker button{
-  font-family:'Apple Color Emoji', sans-serif;
-  font-size:22px; aspect-ratio:1; border-radius:8px;
-  display:flex; align-items:center; justify-content:center;
-  background:transparent;
-}
-.emoji-picker button:active{ background:var(--border); }
-
-/* призрак при перетаскивании */
-.drag-ghost{
-  box-shadow:0 12px 30px rgba(0,0,0,.3);
-  pointer-events:none!important;
+/* Цветовая палитра (Пункт 3) */
+.color-picker-row { display: flex; gap: 8px; align-items: center; }
+.color-picker-row input[type="color"] {
+  width: 60px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--card); cursor: pointer;
 }
 
-/* тост */
+/* Пикер эмодзи (Пункт 2) */
+.emoji-picker-container { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: var(--card); }
+.emoji-cats { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+.emoji-cats button { padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); white-space: nowrap; font-size: 14px; }
+.emoji-cats button.active { background: var(--accent); color: #fff; }
+.emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-height: 160px; overflow-y: auto; }
+.emoji-grid button { font-family: 'Apple Color Emoji', sans-serif; font-size: 24px; aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: transparent; }
+.emoji-grid button:active { background: var(--border); }
+
+/* Призрак при перетаскивании */
+.drag-ghost{ box-shadow: 0 12px 30px rgba(0,0,0,.3); pointer-events:none!important; }
 #toast{
   position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);
   background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;
   opacity:0;pointer-events:none;transition:.2s;z-index:9999;max-width:90vw;text-align:center;
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
 </style>
 </head>
-<body data-contrast="normal" data-tab="boards" data-locked="1" data-move="0">
+<body data-theme="normal" data-tab="boards" data-locked="1" data-move="0">
 
-<header id="header">
+<header id="topBar">
   <button class="icon" id="btnHome" title="Домой">🏠</button>
   <button class="icon" id="btnBack" title="Назад">←</button>
-  <div id="boardName">Главная</div>
+  <div id="phraseContainer">
+    <div id="phrase" class="empty">…</div>
+  </div>
+  <button class="icon" id="btnSpeak" title="Говорить">🔊</button>
+  <button class="icon" id="btnBackspace" title="Стереть слово">⌫</button>
+  <button class="icon" id="btnClear" title="Стереть всё">🧹</button>
 </header>
 
 <main id="main">
-
-  <!-- ================ ДОСКИ ================ -->
+  <!-- БОРД -->
   <div id="boardsView">
-    <div id="phraseBar">
-      <div id="phrase" class="empty">…</div>
-      <button class="icon" id="btnSpeak" title="Говорить">🔊</button>
-      <button class="icon" id="btnBackspace" title="Стереть символ">⌫</button>
-      <button class="icon" id="btnClear" title="Стереть всё">🧹</button>
-    </div>
-
     <div id="editPanel">
       <div id="lockPanel">
-        <button id="btnLockBig">🔒 Разблокировать</button>
-        <div class="hint">Нажми 5 раз, чтобы открыть настройки борда</div>
+        <button id="btnLockBig">🔒 разблокировать</button>
+        <div class="hint">нажми 5 раз, чтобы открыть настройки борда</div>
       </div>
 
       <div id="toolsPanel">
-        <div class="slider">Столбцы <input type="range" id="rCols" min="1" max="8" value="4"></div>
-        <div class="slider">Строки <input type="range" id="rRows" min="1" max="8" value="4"></div>
-        <button id="btnAddCard">➕ Карточка</button>
-        <button id="btnAddFolder">📁 Папка</button>
-        <button id="btnMove">✥ Двигать</button>
-        <button id="btnLockAgain" style="margin-left:auto" title="Заблокировать">🔓</button>
+        <div class="slider">столбцы <input type="range" id="rCols" min="1" max="8" value="4"></div>
+        <div class="slider">строки <input type="range" id="rRows" min="1" max="8" value="4"></div>
+        <button id="btnAddCard">➕ карточка</button>
+        <button id="btnAddFolder">📁 папка</button>
+        <button id="btnMove">✥ двигать</button>
+        <button id="btnLockAgain" style="margin-left:auto" title="заблокировать">🔓</button>
       </div>
     </div>
-
     <div id="grid"></div>
   </div>
 
-  <!-- ================ ТЕКСТ ================ -->
+  <!-- ТЕКСТ -->
   <div id="typingView">
-    <textarea id="typingInput"
-      placeholder="Начни печатать…"
-      autocapitalize="sentences"
-      autocomplete="off"
-      autocorrect="on"
-      spellcheck="true"
-      enterkeyhint="enter"></textarea>
+    <textarea id="typingInput" placeholder="начни печатать…" autocapitalize="sentences" autocomplete="off" autocorrect="on" spellcheck="true"></textarea>
     <div id="typingBar">
-      <button class="icon" id="btnTypeLang" title="Язык озвучки">RU</button>
-      <button class="icon" id="btnTypeBackspace" title="Стереть символ">⌫</button>
-      <button class="icon" id="btnTypeClear" title="Стереть всё">🧹</button>
-      <button class="icon" id="btnTypeSpeak" title="Сказать">🔊 Сказать</button>
+      <button class="icon" id="btnTypeLang" title="язык озвучки">ru</button>
+      <button class="icon" id="btnTypeBackspace" title="стереть букву">⌫</button>
+      <button class="icon" id="btnTypeClear" title="стереть всё">🧹</button>
+      <button class="icon" id="btnTypeSpeak" title="сказать">🔊 сказать</button>
     </div>
   </div>
 
-  <!-- ================ НАСТРОЙКИ ПРИЛОЖЕНИЯ ================ -->
+  <!-- НАСТРОЙКИ ПРИЛОЖЕНИЯ -->
   <div id="appSettingsView">
     <div class="panel">
-      <h2>Голос</h2>
-      <label class="field">Язык озвучки по умолчанию
-        <select id="stLang">
-          <option value="ru">русский</option>
-          <option value="en">english</option>
+      <h2>голос</h2>
+      <label class="field">язык озвучки по умолчанию
+        <select id="stLang"><option value="ru">русский</option><option value="en">english</option></select>
+      </label>
+      <label class="field">скорость голоса <input type="range" id="stRate" min="0.5" max="2" step="0.05"></label>
+      <label class="field">высота голоса <input type="range" id="stPitch" min="0" max="2" step="0.05"></label>
+      <div class="row"><button class="btn" id="stTest">🔊 проверить голос</button></div>
+    </div>
+
+    <div class="panel">
+      <h2>отображение</h2>
+      <label class="field">размер текста <input type="range" id="stFs" min="0.7" max="1.8" step="0.05"></label>
+      <label class="field">тема
+        <select id="stTheme">
+          <option value="normal">светлая</option>
+          <option value="dark">чёрная</option>
+          <option value="custom">кастомная</option>
         </select>
       </label>
-      <label class="field">Скорость голоса
-        <input type="range" id="stRate" min="0.5" max="2" step="0.05">
+      <label class="field" id="stCustomColorRow" style="display:none;">цвет фона (кастом)
+        <div class="color-picker-row">
+          <input type="color" id="stCustomColorPick" value="#f4f4f7">
+          <input type="text" id="stCustomColorHex" placeholder="#f4f4f7" style="flex:1;">
+        </div>
       </label>
-      <label class="field">Высота голоса
-        <input type="range" id="stPitch" min="0" max="2" step="0.05">
-      </label>
+    </div>
+
+    <div class="panel">
+      <h2>ощущения</h2>
+      <label class="check"><input type="checkbox" id="stVibrate"> вибрация при нажатии на карточку</label>
+      <label class="check"><input type="checkbox" id="stSpeakTap"> озвучивать слово сразу при нажатии</label>
+    </div>
+
+    <div class="panel">
+      <h2>резервная копия</h2>
       <div class="row">
-        <button class="btn" id="stTest">🔊 Проверить голос</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>Отображение</h2>
-      <label class="field">Размер текста
-        <input type="range" id="stFs" min="0.7" max="1.8" step="0.05">
-      </label>
-      <label class="field">Контраст
-        <select id="stContrast">
-          <option value="normal">обычный</option>
-          <option value="dark">тёмный</option>
-          <option value="high">высокий контраст</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="panel">
-      <h2>Ощущения</h2>
-      <label class="check"><input type="checkbox" id="stVibrate"> Вибрация при нажатии на карточку</label>
-      <label class="check"><input type="checkbox" id="stSpeakTap"> Озвучивать слово сразу при нажатии</label>
-    </div>
-
-    <div class="panel">
-      <h2>Резервная копия</h2>
-      <div class="row">
-        <button class="btn" id="stExport">📤 Экспорт JSON</button>
-        <button class="btn" id="stImport">📥 Импорт JSON</button>
-        <button class="btn" id="stPdf">🖨 PDF</button>
+        <button class="btn" id="stExport">📤 экспорт json</button>
+        <button class="btn" id="stImport">📥 импорт json</button>
+        <button class="btn" id="stPdf">🖨 pdf</button>
       </div>
       <input type="file" id="stImportFile" accept="application/json,.json" hidden>
     </div>
 
     <div class="panel">
-      <h2>Опасная зона</h2>
-      <button class="btn danger" id="stReset">Сбросить всё (удалить доски и настройки)</button>
+      <h2>опасная зона</h2>
+      <button class="btn danger" id="stReset">сбросить всё</button>
     </div>
   </div>
 </main>
 
-<!-- ================ НИЖНЕЕ МЕНЮ ================ -->
+<!-- НИЖНЕЕ МЕНЮ -->
 <nav id="bottomNav">
-  <button data-tab="boards" class="active">
-    <span class="ic">📋</span><span class="lb">Борд</span>
-  </button>
-  <button data-tab="board-settings">
-    <span class="ic">✏️</span><span class="lb">Настройки борда</span>
-  </button>
-  <button data-tab="text">
-    <span class="ic">⌨️</span><span class="lb">Текст</span>
-  </button>
-  <button data-tab="app-settings">
-    <span class="ic">⚙️</span><span class="lb">Настройки приложения</span>
-  </button>
+  <button data-tab="boards" class="active"><span class="ic">📋</span><span class="lb">борд</span></button>
+  <button data-tab="board-settings"><span class="ic">✏️</span><span class="lb">настройки борда</span></button>
+  <button data-tab="text"><span class="ic">⌨️</span><span class="lb">текст</span></button>
+  <button data-tab="app-settings"><span class="ic">⚙️</span><span class="lb">настройки</span></button>
 </nav>
 
-<!-- ================ РЕДАКТОР КАРТОЧКИ ================ -->
+<!-- РЕДАКТОР КАРТОЧКИ -->
 <dialog id="dlgEdit">
-  <div class="dlg-head" id="edTitle">Карточка</div>
+  <div class="dlg-head" id="edTitle">карточка</div>
   <div class="dlg-body">
-    <label class="field">Подпись
-      <input type="text" id="edLabel" autocomplete="off">
+    <label class="field">подпись <input type="text" id="edLabel" autocomplete="off"></label>
+    <label class="field" id="edSpeakRow">произношение <input type="text" id="edSpeak" autocomplete="off"></label>
+    
+    <label class="field">эмодзи
+      <div class="emoji-picker-container">
+        <div class="emoji-cats" id="edEmojiCats"></div>
+        <div class="emoji-grid" id="edEmojiGrid"></div>
+      </div>
+      <input type="text" id="edEmoji" maxlength="8" autocomplete="off" placeholder="или введи вручную" style="margin-top:8px;">
     </label>
-    <label class="field" id="edSpeakRow">Произношение
-      <input type="text" id="edSpeak" autocomplete="off">
+
+    <label class="field" id="edLangRow">язык озвучки
+      <select id="edLang"><option value="">как в настройках</option><option value="ru">русский</option><option value="en">english</option></select>
     </label>
-    <label class="field">Эмодзи
-      <div class="emoji-picker" id="edEmojiPicker"></div>
-      <input type="text" id="edEmoji" maxlength="8" autocomplete="off" placeholder="или введи вручную">
-    </label>
-    <label class="field" id="edLangRow">Язык озвучки
-      <select id="edLang">
-        <option value="">как в настройках</option>
-        <option value="ru">русский</option>
-        <option value="en">english</option>
-      </select>
-    </label>
-    <label class="field">Цвет фона
-      <input type="color" id="edColor" value="#ffffff">
+
+    <label class="field">цвет фона
+      <div class="color-picker-row">
+        <input type="color" id="edColorPick" value="#ffffff">
+        <input type="text" id="edColorHex" placeholder="#ffffff" style="flex:1;">
+      </div>
     </label>
   </div>
   <div class="dlg-foot">
-    <button class="danger" id="edDelete">Удалить</button>
-    <button id="edCancel">Отмена</button>
-    <button class="primary" id="edSave">Сохранить</button>
+    <button class="danger" id="edDelete">удалить</button>
+    <button id="edCancel">отмена</button>
+    <button class="primary" id="edSave">сохранить</button>
   </div>
+</dialog>
+
+<!-- СБРОС (ПУНКТ 11) -->
+<dialog id="dlgReset">
+  <div class="dlg-head" style="color:var(--danger)">удалить все доски и настройки?</div>
+  <div class="dlg-body">
+    <p style="margin:0;font-size:16px;">это необратимо. сначала сделай экспорт json.</p>
+    <button class="btn danger" id="btnResetTap" style="min-height:60px;font-size:18px;margin-top:10px;">нажми 5 раз для сброса</button>
+  </div>
+  <div class="dlg-foot"><button id="btnResetCancel">отмена</button></div>
 </dialog>
 
 <div id="toast"></div>
 
 <script>
 /* =========================================================
-   Хранилище
+   СЛОВАРЬ ИЗ 500 СЛОВ (ПУНКТ 13)
    ========================================================= */
-const DB_NAME='aac-db', STORE='kv';
-function openDB(){
-  return new Promise((res,rej)=>{
-    const r=indexedDB.open(DB_NAME,1);
-    r.onupgradeneeded=()=>r.result.createObjectStore(STORE);
-    r.onsuccess=()=>res(r.result);
-    r.onerror=()=>rej(r.error);
-  });
-}
-async function dbGet(k){
-  const db=await openDB();
-  return new Promise((res,rej)=>{
-    const t=db.transaction(STORE,'readonly').objectStore(STORE).get(k);
-    t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error);
-  });
-}
-async function dbSet(k,v){
-  const db=await openDB();
-  return new Promise((res,rej)=>{
-    const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);
-    t.onsuccess=()=>res(); t.onerror=()=>rej(t.error);
-  });
-}
+const BASE_DICT = {
+  'местоимения': 'я, ты, он, она, мы, вы, они, мне, тебе, нам, мой, моя, моё, мои, твой, наш, этот, эта, это, эти, тот, все, каждый, кто-то, что-то, сам, здесь, там, тут, сюда, туда',
+  'вопросы': 'что, кто, где, куда, когда, почему, зачем, как, какой, какая, сколько, можно, нельзя, да, нет, не, не знаю, может быть, наверное, правда, хорошо, ладно',
+  'коммуникация': 'привет, пока, до свидания, доброе утро, спокойной ночи, спасибо, пожалуйста, извини, прости, иди сюда, посмотри, дай, хочу, не хочу, помоги, подожди, повтори, я не понял, говори медленнее, всё, хватит, стоп, ещё, снова, это моё, не трогай, поиграем вместе, пойдём, я закончил, можно мне',
+  'действия': 'быть, есть, пить, ходить, идти, бежать, прыгать, сидеть, стоять, лежать, спать, просыпаться, вставать, садиться, смотреть, видеть, слушать, слышать, говорить, сказать, позвать, кричать, шептать, смеяться, плакать, улыбаться, хотеть, любить, нравиться, думать, знать, помнить, забыть, понять, мочь, делать, дать, брать, взять, держать, носить, нести, положить, ставить, бросать, ловить, толкать, тянуть, открывать, закрывать, включить, выключить, нажать, мыть, чистить, вытирать, надевать, снимать, застёгивать, искать, найти, потерять, купить, платить, выбрать, показать, объяснить, спросить, ответить, попросить, отказаться, согласиться, начать, закончить, продолжить, подождать, помогать, играть, учиться, читать, писать, рисовать, считать, петь, танцевать, строить, ломать, кататься, ехать, лететь, плыть, падать, подниматься, спускаться, ждать, приехать, уйти, вернуться, кусать, жевать, глотать, дышать, чихать, кашлять, трогать, целовать, обнимать, махать рукой, показывать пальцем, кивать, звонить, фотографировать',
+  'описания': 'хороший, плохой, большой, маленький, новый, старый, красивый, чистый, грязный, мокрый, сухой, горячий, холодный, тёплый, прохладный, вкусный, невкусный, мягкий, твёрдый, тяжёлый, лёгкий, быстрый, медленный, громкий, тихий, яркий, тёмный, светлый, высокий, низкий, длинный, короткий, широкий, узкий, полный, пустой, целый, сломанный, глубокий, мелкий, острый, удобный, дорогой, дешёвый, много, мало, больше, меньше, очень, слишком, ещё, уже',
+  'чувства': 'весёлый, грустный, злой, добрый, усталый, бодрый, голодный, сытый, больно, страшно, интересно, скучно, смешно, приятно, обидно, спокойно, страшный, смешной, любимый, радость, грусть, злость, страх, усталость, любовь, боль, жарко, холодно, щекотно, тошнота, головокружение, спокойный, скучающий, гордый, смущённый, удивлённый',
+  'люди': 'мама, папа, брат, сестра, бабушка, дедушка, дядя, тётя, сын, дочь, мальчик, девочка, ребёнок, дети, взрослый, друг, подруга, семья, человек, люди, имя, фамилия, учитель, воспитатель, врач, доктор, медсестра, продавец, водитель, парикмахер, сосед, гости, кто-нибудь',
+  'тело': 'тело, голова, лицо, глаза, ухо, нос, рот, губы, зубы, язык, шея, плечо, рука, ладонь, палец, живот, спина, нога, колено, ступня, пальцы ног, кожа, волосы, борода, сердце, кровь, кость, мышца, лёгкие, горло, болеть, кашель, насморк, температура, жар, озноб, тошнить, головокружение, лекарство, таблетка, укол, пластырь, бинт, больница, поликлиника, аптека, скорая помощь, очки, зубная щётка, зубная паста, мыло, шампунь, полотенце, расчёска, салфетка, туалетная бумага, подгузник, больничный, хирург, стоматолог',
+  'еда': 'вода, сок, молоко, кефир, чай, кофе, какао, компот, лимонад, хлеб, батон, булка, печенье, пряник, конфета, шоколад, зефир, мармелад, мороженое, торт, пирог, пирожное, кекс, каша, суп, борщ, щи, макароны, вермишель, рис, гречка, пшено, картошка, пюре, мясо, котлета, курица, сосиска, колбаса, рыба, яйцо, яичница, сыр, творог, йогурт, сметана, масло, соль, сахар, мёд, варенье, кетчуп, яблоко, банан, апельсин, мандарин, груша, виноград, слива, персик, абрикос, арбуз, дыня, клубника, малина, смородина, вишня, черешня, лимон, огурец, помидор, морковь, капуста, лук, чеснок, свёкла, перец, кабачок, пельмени, вареники, блины, оладьи, бутерброд, пицца, салат, плов, голод, жажда, завтрак, обед, ужин, полдник, перекус, тарелка, ложка, вилка, нож, чашка, кружка, стакан, бутылка, трубочка, блюдце, кастрюля, сковорода, холодильник, плита, духовка, микроволновка, посуда, накрыть на стол, убрать со стола, налить, насыпать, откусить, доесть, осталось, ещё немного',
+  'дом': 'дом, квартира, комната, кухня, ванная, туалет, спальня, прихожая, балкон, гараж, дача, дверь, окно, стена, пол, потолок, крыша, лестница, лифт, свет, лампа, выключатель, розетка, вилка, ключ, замок, кровать, диван, кресло, стул, стол, шкаф, тумбочка, полка, коробка, зеркало, ковёр, шторы, подушка, одеяло, простыня, наволочка, пылесос, стиральная машина, сушилка, утюг, гладильная доска, фен, вентилятор, обогреватель, кондиционер, мусор, мусорное ведро, тряпка, швабра, веник, совок, губка, моющее средство, мыть посуду, убирать, стирать, гладить, пылесосить, выносить мусор, телефон, телевизор, компьютер, планшет, пульт, наушники, колонка, часы, будильник, зарядка, батарейка, лампочка, свеча, спички, зажигалка',
+  'школа': 'школа, класс, кабинет, учительница, ученик, ученица, парта, доска, мел, маркер, ручка, карандаш, цветные карандаши, фломастеры, ластик, линейка, точилка, тетрадь, учебник, книга, страница, закладка, дневник, рюкзак, портфель, пенал, урок, перемена, звонок, расписание, контрольная, самостоятельная работа, проверка, домашнее задание, задание, вопрос, ответ, отметка, оценка, пятёрка, четвёрка, гардероб, раздевалка, столовая, спортзал, актовый зал, каникулы, экскурсия, математика, русский язык, чтение, письмо, окружающий мир, рисование, музыка, труд, физкультура, английский язык, информатика, решать, слушать учителя, поднимать руку, отвечать, спрашивать, повторять, учить, списывать, сдавать, проверять',
+  'игры': 'игра, игрушка, мяч, кукла, мишка, машинка, кубики, конструктор, лего, пазл, мозаика, юла, волчок, качели, горка, песочница, прятки, догонялки, жмурки, прыгалки, шахматы, шашки, домино, лото, карты, настольная игра, раскраска, альбом, краски, кисточка, пластилин, глина, песок, мыльные пузыри, воздушный шарик, велосипед, самокат, ролики, коньки, лыжи, санки, снегокат, футбол, хоккей, баскетбол, скакалка, обруч, батут, бассейн, купаться, плавать, мультфильм, мультик, фильм, сериал, песня, музыка, танец, концерт, спектакль, цирк, зоопарк, музей, кино, театр, парк аттракционов, день рождения, праздник, подарок, сюрприз, свечи, лепить, слушать музыку, смотреть мультик',
+  'время': 'время, сегодня, завтра, вчера, сейчас, потом, позже, раньше, скоро, давно, всегда, никогда, иногда, часто, редко, сразу, сначала, наконец, утром, днём, вечером, ночью, утро, день, вечер, ночь, полдень, полночь, час, минута, секунда, месяц, год, неделя, выходные, будни, понедельник, вторник, среда, четверг, пятница, суббота, воскресенье, январь, февраль, март, апрель, май, июнь, июль, август, сентябрь, октябрь, ноябрь, декабрь, весна, лето, осень, зима, новый год, выходной, отпуск, поздно, рано, вовремя, пора, уже пора, ещё не время, подождать немного',
+  'места': 'место, улица, двор, парк, детская площадка, магазин, супермаркет, рынок, киоск, детский сад, библиотека, стадион, кафе, церковь, метро, остановка, вокзал, аэропорт, лес, поле, река, озеро, море, пляж, горы, деревня, город, дорога, тротуар, мост, перекрёсток, светофор, переход, край, угол, вверху, внизу, впереди, сзади, рядом, около, между, под, над, внутри, снаружи, далеко, близко, лево, право, прямо, назад, вперёд, повернуть, перейти, зайти, выйти, подняться, спуститься, дойти, приехать, потеряться, найти дорогу',
+  'транспорт': 'машина, автомобиль, автобус, троллейбус, трамвай, маршрутка, поезд, электричка, самолёт, вертолёт, корабль, лодка, катер, мотоцикл, грузовик, трактор, пожарная машина, полиция, такси, колесо, шина, руль, сиденье, ремень безопасности, билет, пассажир, кондуктор, сесть, пересесть, опоздать, ждать автобус, вызвать такси',
+  'погода': 'погода, солнце, луна, звёзды, небо, облако, туча, дождь, лужа, снег, снежинка, сугроб, лёд, сосулька, ветер, ураган, гроза, гром, молния, радуга, туман, град, мороз, жара, тепло, прохладно, светло, темно, закат, рассвет, дерево, ветка, лист, листопад, цветок, лепесток, трава, куст, корень, земля, камень, глина, огонь, воздух, дым, пар, гора, холм, ручей, волна, остров, луг, сад, огород, грядка, семя, гриб, ягоды, шишка, жёлудь, светить, греть, дуть, капать, таять, замерзать, цвести, расти, падать листья',
+  'животные': 'животное, зверь, птица, рыба, насекомое, собака, щенок, кошка, котёнок, корова, телёнок, лошадь, жеребёнок, свинья, овца, коза, курица, петух, цыплёнок, утка, гусь, индюк, кролик, мышь, крыса, хомяк, морская свинка, попугай, канарейка, аквариумная рыбка, черепаха, белка, заяц, ёжик, лиса, волк, медведь, тигр, лев, слон, жираф, зебра, обезьяна, кенгуру, крокодил, змея, лягушка, ящерица, динозавр, акула, дельфин, кит, осьминог, краб, бабочка, пчела, оса, муравей, муха, комар, жук, божья коровка, стрекоза, паук, червяк, гусеница, мяу, гав, лаять, мяукать, кормить, гладить, выгуливать, клетка, поводок, ошейник, миска',
+  'одежда': 'одежда, шапка, шляпа, кепка, панама, капюшон, шарф, перчатки, рукавицы, куртка, пальто, плащ, зонт, свитер, кофта, футболка, рубашка, блузка, платье, юбка, брюки, штаны, джинсы, шорты, носки, колготки, трусы, майка, пижама, халат, пояс, ремень, пуговица, молния, кнопка, липучка, карман, обувь, ботинки, сапоги, резиновые сапоги, кроссовки, туфли, сандалии, тапочки, шнурки, надеть, снять, застегнуть, расстегнуть, завязать, развязать, переодеться, испачкаться, отстирать, вывернуть',
+  'цвета и формы': 'красный, оранжевый, жёлтый, зелёный, голубой, синий, фиолетовый, розовый, коричневый, чёрный, белый, серый, бежевый, золотой, серебряный, разноцветный, цветной, круглый, квадратный, треугольный, прямоугольный, овальный, круг, квадрат, треугольник, прямоугольник, овал, звезда, сердце, линия, точка, волна, один, два, три, четыре, пять, шесть, семь, восемь, девять, десять, ноль, одиннадцать, двенадцать, двадцать, сто, тысяча, немного, несколько, половина, часть, первый, второй, последний, средний, номер, цифра, сколько лет, возраст',
+  'связки': 'и, а, но, или, если, потому что, чтобы, когда, чем, тоже, также, опять, только, даже, вот, так, вот так, не так, перед, за, без, с, к, от, для, про, вместо, почти, совсем, вообще, конечно, точно, по-моему, значит, например, во-первых, к сожалению, к счастью, действительно',
+  'фразы': 'мне больно, мне нужна помощь, мне нужно в туалет, мне плохо, я голоден, я хочу пить, мне жарко, мне холодно, я устал, я хочу спать, я хочу домой, мне не нравится, мне нравится, повтори пожалуйста, говори помедленнее, посмотри на меня, сейчас я скажу, я не хочу это, можно мне это, что это, где мы, когда пойдём, у меня болит голова, у меня болит живот, я рад, я расстроен, оставь меня одного пожалуйста'
+};
 
 /* =========================================================
-   Состояние
+   ХРАНИЛИЩЕ И СОСТОЯНИЕ
    ========================================================= */
+const DB_NAME='aac-db', STORE='kv';
+function openDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB_NAME,1); r.onupgradeneeded=()=>r.result.createObjectStore(STORE); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function dbGet(k){ const db=await openDB(); return new Promise((res,rej)=>{ const t=db.transaction(STORE,'readonly').objectStore(STORE).get(k); t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error); }); }
+async function dbSet(k,v){ const db=await openDB(); return new Promise((res,rej)=>{ const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k); t.onsuccess=()=>res(); t.onerror=()=>rej(t.error); }); }
+
 const uid = ()=>Math.random().toString(36).slice(2,9);
 
 function defaultState(){
+  const boards = {
+    root: { id:'root', name:'главная', rows:4, cols:4, items: [] }
+  };
+
+  // Автоматическая генерация папок из BASE_DICT
+  Object.keys(BASE_DICT).forEach(cat => {
+    const bid = 'f_' + uid();
+    boards[bid] = { id: bid, name: cat, rows: 4, cols: 4, items: [] };
+    
+    // Разбиваем строку на слова
+    const words = BASE_DICT[cat].split(',').map(w => w.trim()).filter(w => w);
+    words.forEach(w => {
+      boards[bid].items.push({ id: uid(), kind: 'word', label: w, speak: w, emoji: '', color: '' });
+    });
+
+    // Добавляем папку на главную
+    boards.root.items.push({ id: uid(), kind: 'folder', label: cat, boardId: bid, emoji: '📁', color: '' });
+  });
+
   return {
-    version:1,
-    settings:{
-      rows:4, cols:4, fontScale:1, contrast:'normal',
+    version: 2,
+    settings: {
+      rows:4, cols:4, fontScale:1, theme:'normal', customBg:'#f4f4f7',
       rate:1, pitch:1, vibrate:true, lang:'ru', speakOnTap:true
     },
-    boards:{
-      root:{
-        id:'root', name:'Главная', rows:4, cols:4,
-        items:[
-          {id:uid(),kind:'word',label:'да',   speak:'да',                    emoji:'✅',color:'#2e7d32'},
-          {id:uid(),kind:'word',label:'нет',  speak:'нет',                   emoji:'❌',color:'#c62828'},
-          {id:uid(),kind:'word',label:'помоги',speak:'помоги мне, пожалуйста',emoji:'🆘',color:'#e65100'},
-          {id:uid(),kind:'word',label:'перерыв',speak:'мне нужен перерыв',    emoji:'⏸️',color:'#1565c0'},
-          {id:uid(),kind:'word',label:'ещё',  speak:'ещё',                   emoji:'➕',color:'#6a1b9a'},
-          {id:uid(),kind:'word',label:'стоп', speak:'стоп',                  emoji:'✋',color:'#ad1457'},
-          {id:uid(),kind:'word',label:'подожди',speak:'подожди, пожалуйста', emoji:'⏳',color:'#00695c'},
-          {id:uid(),kind:'word',label:'не хочу',speak:'я не хочу',           emoji:'🚫',color:'#4e342e'}
-        ]
-      }
-    },
-    current:'root',
-    history:[],
-    typing:''
+    boards,
+    current: 'root',
+    history: [],
+    typing: ''
   };
 }
 
@@ -535,20 +475,14 @@ let moveMode = false;
 let editing = null;
 let dragInfo = null;
 
-/* =========================================================
-   Сохранение
-   ========================================================= */
 let saveTimer=null;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(async ()=>{
-    try{ await dbSet('state', state); }
-    catch(e){ toast('Не удалось сохранить: '+e.message); }
-  },150);
+  saveTimer=setTimeout(async ()=>{ try{ await dbSet('state', state); } catch(e){ toast('не удалось сохранить'); } },150);
 }
 
 /* =========================================================
-   TTS
+   TTS И УТИЛИТЫ
    ========================================================= */
 let voices=[];
 function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
@@ -556,15 +490,8 @@ loadVoices();
 if(window.speechSynthesis) speechSynthesis.onvoiceschanged = loadVoices;
 
 let primed=false;
-function primeSpeech(){
-  if(primed || !window.speechSynthesis) return;
-  primed=true;
-  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
-}
-function pickVoice(lang){
-  const pre = lang==='en' ? 'en' : 'ru';
-  return voices.find(v=>v.lang.toLowerCase().startsWith(pre)) || null;
-}
+function primeSpeech(){ if(primed || !window.speechSynthesis) return; primed=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){} }
+function pickVoice(lang){ const pre = lang==='en' ? 'en' : 'ru'; return voices.find(v=>v.lang.toLowerCase().startsWith(pre)) || null; }
 function speak(text, lang){
   if(!text || !window.speechSynthesis) return;
   try{ speechSynthesis.cancel(); }catch(e){}
@@ -577,13 +504,8 @@ function speak(text, lang){
   u.pitch = state.settings.pitch;
   speechSynthesis.speak(u);
 }
-function buzz(){
-  if(state.settings.vibrate && navigator.vibrate) navigator.vibrate(12);
-}
+function buzz(){ if(state.settings.vibrate && navigator.vibrate) navigator.vibrate(12); }
 
-/* =========================================================
-   Утилиты
-   ========================================================= */
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -593,31 +515,30 @@ function contrastText(hex){
   const lum = (0.299*r + 0.587*g + 0.114*b)/255;
   return lum>0.6 ? '#111' : '#fff';
 }
-
 let toastTimer=null;
 function toast(msg){
-  const t=$('#toast');
-  t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
 }
 
 /* =========================================================
-   Отрисовка
+   ОТРИСОВКА
    ========================================================= */
 const gridEl = $('#grid');
-
 function currentBoard(){ return state.boards[state.current] || state.boards.root; }
 
 function render(){
-  document.body.dataset.contrast = state.settings.contrast;
-  document.body.dataset.locked = unlocked ? '0' : '1';
-  document.body.dataset.move = moveMode ? '1' : '0';
+  // Применяем темы
+  document.body.dataset.theme = state.settings.theme;
+  document.documentElement.style.setProperty('--custom-bg', state.settings.customBg);
+  // Пункт 9: размер шрифта влияет на всё
   document.documentElement.style.setProperty('--fs', state.settings.fontScale);
 
-  const b = currentBoard();
-  $('#boardName').textContent = b.name || '';
+  document.body.dataset.locked = unlocked ? '0' : '1';
+  document.body.dataset.move = moveMode ? '1' : '0';
 
+  const b = currentBoard();
+  
   const p=$('#phrase');
   p.textContent = phrase || '…';
   p.classList.toggle('empty', !phrase);
@@ -646,31 +567,23 @@ function makeCard(item){
   }
 
   if(item.emoji){
-    const s=document.createElement('span');
-    s.className='emoji'; s.textContent=item.emoji;
-    el.appendChild(s);
+    const s=document.createElement('span'); s.className='emoji'; s.textContent=item.emoji; el.appendChild(s);
   }
   if(item.label){
-    const l=document.createElement('span');
-    l.className='label'; l.textContent=item.label;
-    el.appendChild(l);
+    const l=document.createElement('span'); l.className='label'; l.textContent=item.label; el.appendChild(l);
   }
   if(document.body.dataset.tab==='board-settings' && unlocked){
-    const bd=document.createElement('span');
-    bd.className='badge'; bd.textContent = item.kind==='folder' ? '📁' : '✏️';
-    el.appendChild(bd);
+    const bd=document.createElement('span'); bd.className='badge'; bd.textContent = item.kind==='folder' ? '📁' : '✏️'; el.appendChild(bd);
   }
 
   el.addEventListener('click', ()=>{
     primeSpeech(); buzz();
-
     if(document.body.dataset.tab === 'board-settings'){
       if(!unlocked) return;
       if(moveMode) return;
       openEditor(item, state.current, false);
       return;
     }
-
     if(item.kind==='folder'){ openBoard(item.boardId); return; }
     const txt = item.speak || item.label || '';
     if(!txt) return;
@@ -684,7 +597,7 @@ function makeCard(item){
 }
 
 /* =========================================================
-   Перетаскивание
+   ПЕРЕТАСКИВАНИЕ
    ========================================================= */
 function attachDrag(el, item){
   el.addEventListener('pointerdown', e=>{
@@ -693,15 +606,8 @@ function attachDrag(el, item){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
 
     const rect = el.getBoundingClientRect();
-    const ghost = el.cloneNode(true);
-    ghost.classList.add('drag-ghost');
-    ghost.style.cssText = `
-      position:fixed; z-index:9999;
-      left:${rect.left}px; top:${rect.top}px;
-      width:${rect.width}px; height:${rect.height}px;
-      opacity:.9; transform:scale(1.06);
-      margin:0; pointer-events:none;
-    `;
+    const ghost = el.cloneNode(true); ghost.classList.add('drag-ghost');
+    ghost.style.cssText = `position:fixed; z-index:9999; left:${rect.left}px; top:${rect.top}px; width:${rect.width}px; height:${rect.height}px; opacity:.9; transform:scale(1.06); margin:0; pointer-events:none;`;
     document.body.appendChild(ghost);
     dragInfo = { item, el, ghost, dx: e.clientX-rect.left, dy: e.clientY-rect.top };
     try{ el.setPointerCapture(e.pointerId); }catch(_){}
@@ -712,7 +618,6 @@ function attachDrag(el, item){
     if(!dragInfo || dragInfo.el !== el) return;
     dragInfo.ghost.style.left = (e.clientX - dragInfo.dx) + 'px';
     dragInfo.ghost.style.top  = (e.clientY - dragInfo.dy) + 'px';
-
     document.querySelectorAll('.drop-target').forEach(c=>c.classList.remove('drop-target'));
     const target = elementAt(e.clientX, e.clientY);
     if(target && target !== el) target.classList.add('drop-target');
@@ -720,14 +625,10 @@ function attachDrag(el, item){
 
   const finish = (e)=>{
     if(!dragInfo || dragInfo.el !== el) return;
-    const target = (e && typeof e.clientX === 'number')
-      ? elementAt(e.clientX, e.clientY)
-      : null;
-    const src = dragInfo;
-    dragInfo = null;
+    const target = (e && typeof e.clientX === 'number') ? elementAt(e.clientX, e.clientY) : null;
+    const src = dragInfo; dragInfo = null;
     try{ src.ghost.remove(); }catch(_){}
     document.querySelectorAll('.drop-target').forEach(c=>c.classList.remove('drop-target'));
-
     if(!target || target === el) return;
 
     const board = currentBoard();
@@ -737,164 +638,144 @@ function attachDrag(el, item){
     [board.items[srcIdx], board.items[dstIdx]] = [board.items[dstIdx], board.items[srcIdx]];
     save(); render();
   };
-
   el.addEventListener('pointerup', finish);
   el.addEventListener('pointercancel', finish);
 }
-
-function elementAt(x, y){
-  const el = document.elementFromPoint(x, y);
-  return el ? el.closest('.card') : null;
-}
+function elementAt(x, y){ const el = document.elementFromPoint(x, y); return el ? el.closest('.card') : null; }
 
 /* =========================================================
-   Навигация
+   НАВИГАЦИЯ И ФРАЗА
    ========================================================= */
-function openBoard(id){
-  if(!state.boards[id]) return;
-  if(id === state.current) return;
-  state.history.push(state.current);
-  state.current = id;
-  save(); render();
-}
-function goHome(){
-  if(state.current==='root'){ state.history=[]; return; }
-  state.current='root'; state.history=[];
-  save(); render();
-}
-function goBack(){
-  if(!state.history.length){ goHome(); return; }
-  state.current = state.history.pop();
-  save(); render();
-}
+function openBoard(id){ if(!state.boards[id]) return; if(id === state.current) return; state.history.push(state.current); state.current = id; save(); render(); }
+function goHome(){ if(state.current==='root'){ state.history=[]; return; } state.current='root'; state.history=[]; save(); render(); }
+function goBack(){ if(!state.history.length){ goHome(); return; } state.current = state.history.pop(); save(); render(); }
+
 $('#btnHome').onclick = ()=>{ primeSpeech(); buzz(); goHome(); };
 $('#btnBack').onclick = ()=>{ primeSpeech(); buzz(); goBack(); };
-
-/* =========================================================
-   Фраза
-   ========================================================= */
 $('#btnSpeak').onclick = ()=>{ primeSpeech(); buzz(); speak(phrase); };
+
+// Пункт 5: стереть слово на борде, а не букву
 $('#btnBackspace').onclick = ()=>{
   buzz();
-  phrase = phrase.slice(0,-1);
-  if(phrase.endsWith(' ')) phrase = phrase.slice(0,-1);
+  if(!phrase) return;
+  const lastSpace = phrase.lastIndexOf(' ');
+  if(lastSpace === -1) phrase = '';
+  else phrase = phrase.substring(0, lastSpace);
   render();
 };
 $('#btnClear').onclick = ()=>{ buzz(); phrase=''; render(); };
 
 /* =========================================================
-   Замок
+   ЗАМОК
    ========================================================= */
 let lockTaps=0, lockTimer=null;
 $('#btnLockBig').onclick = ()=>{
-  buzz();
-  lockTaps++;
-  clearTimeout(lockTimer);
+  buzz(); lockTaps++; clearTimeout(lockTimer);
   lockTimer = setTimeout(()=>{ lockTaps=0; }, 2500);
-  if(lockTaps >= 5){
-    lockTaps=0; unlocked=true;
-    render(); toast('Редактура разблокирована');
-  } else {
-    toast('Ещё '+(5-lockTaps)+' нажатий');
-  }
+  if(lockTaps >= 5){ lockTaps=0; unlocked=true; render(); toast('редактура разблокирована'); }
+  else { toast('ещё '+(5-lockTaps)+' нажатий'); }
 };
-$('#btnLockAgain').onclick = ()=>{
-  buzz();
-  unlocked=false; moveMode=false;
-  render(); toast('Заблокировано');
-};
+$('#btnLockAgain').onclick = ()=>{ buzz(); unlocked=false; moveMode=false; render(); toast('заблокировано'); };
 
 /* =========================================================
-   Настройки борда
+   НАСТРОЙКИ БОРДА
    ========================================================= */
-function applyGridSetting(){
-  if(!unlocked) return;
-  const b = currentBoard();
-  b.cols = +$('#rCols').value;
-  b.rows = +$('#rRows').value;
-  save(); render();
-}
+function applyGridSetting(){ if(!unlocked) return; const b = currentBoard(); b.cols = +$('#rCols').value; b.rows = +$('#rRows').value; save(); render(); }
 $('#rCols').oninput = applyGridSetting;
 $('#rRows').oninput = applyGridSetting;
 
-$('#btnAddCard').onclick = ()=>{
-  if(!unlocked) return;
-  const item = {id:uid(),kind:'word',label:'слово',speak:'слово',emoji:'',color:''};
-  openEditor(item, state.current, true);
-};
+$('#btnAddCard').onclick = ()=>{ if(!unlocked) return; openEditor({id:uid(),kind:'word',label:'слово',speak:'слово',emoji:'',color:''}, state.current, true); };
 $('#btnAddFolder').onclick = ()=>{
   if(!unlocked) return;
-  const bid = uid();
-  const b = currentBoard();
-  state.boards[bid] = {id:bid, name:'Папка', rows:b.rows, cols:b.cols, items:[]};
-  const item = {id:uid(),kind:'folder',label:'папка',boardId:bid,emoji:'📁',color:''};
-  openEditor(item, state.current, true);
+  const bid = uid(); const b = currentBoard();
+  state.boards[bid] = {id:bid, name:'папка', rows:b.rows, cols:b.cols, items:[]};
+  openEditor({id:uid(),kind:'folder',label:'папка',boardId:bid,emoji:'📁',color:''}, state.current, true);
 };
-$('#btnMove').onclick = ()=>{
-  if(!unlocked) return;
-  buzz();
-  moveMode = !moveMode;
-  render();
-  toast(moveMode ? 'Двигать: перетаскивай карточки' : 'Двигать выключено');
-};
+$('#btnMove').onclick = ()=>{ if(!unlocked) return; buzz(); moveMode = !moveMode; render(); toast(moveMode ? 'двигать: перетаскивай карточки' : 'двигать выключено'); };
 
 /* =========================================================
-   Редактор карточки
+   РЕДАКТОР И ПИКЕР ЭМОДЗИ
    ========================================================= */
 const dlg = $('#dlgEdit');
 
-const COMMON_EMOJIS = [
-  '✅','❌','🆘','⏸️','➕','✋','⏳','🚫',
-  '👍','👎','🙏','❤️','😊','😢','😡','😴',
-  '😨','😍','🤔','😎','🤗','😤','🤢','🥱',
-  '🍎','🍞','🍕','🍔','🍟','🍫','🍪','🍩',
-  '💧','🥛','☕','🧃','🍵','🥤','🍺','🍷',
-  '🚽','🛁','🛏️','🏠','🏫','🏥','🛒','🚗',
-  '🚶','🏃','🧍','🧎','👨','👩','👦','👧',
-  '📚','✏️','📝','📱','💻','🎮','🎵','📺',
-  '🐕','🐈','🐦','🌳','🌞','🌧️','❄️','⭐'
-];
+// Пункт 2: Категории эмодзи
+const EMOJI_CATS = {
+  'смайлы': ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🫣','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕'],
+  'люди': ['👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁','👅','👄','👶','🧒','👦','👧','🧑','👱','👨','🧔','👩','🧓','👴','👵'],
+  'животные': ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🐜','🪰','🪲','🦟','🦗','🕷','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐕‍🦺','🐈','🐈‍⬛','🪶','🐓','🦃','🦤','🦚','🦜','🦢','🦩','🕊','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿','🦔'],
+  'еда': ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶','🫑','🌽','🥕','🫒','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','🫔','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','🫖','☕️','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉','🍾'],
+  'дом': ['🏠','🏡','🏢','🏣','🏤','🏥','🏦','🏨','🏩','🏪','🏫','🏬','🏭','🏯','🏰','💒','🗼','🗽','⛪️','🕌','🛕','🕍','⛩','🕋','⛲️','⛺️','🌁','🌃','🏙','🌄','🌅','🌆','🌇','🌉','♨️','🎠','🛝','🎡','🎢','💈','🎪','🚂','🚃','🚄','🚅','🚆','🚇','🚈','🚉','🚊','🚝','🚞','🚋','🚌','🚍','🚎','🏎','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🦯','🦽','🦼','🛴','🚲','🛵','🏍','🛺','🚨','🚔','🚍','🚘','🚖','🚡','🚠','🚟','🚃','🚋','🚞','🚝','🚄','🚅','🚈','🚂','🚆','🚇','🚊','🚉'],
+  'предметы': ['⌚️','📱','📲','💻','⌨️','🖥','🖨','🖱','🖲','🕹','🗜','💽','💾','💿','📀','📼','📷','📸','📹','🎥','📽','🎞','📞','☎️','📟','📠','📺','📻','🎙','🎚','🎛','🧭','⏱','⏲','⏰','🕰','⌛️','⏳','📡','🔋','🪫','🔌','💡','🔦','🕯','🪔','🧯','🛢','💸','💵','💴','💶','💷','🪙','💰','💳','💎','⚖️','🪜','🧰','🪛','🔧','🔨','⚒','🛠','⛏','🪚','🔩','⚙️','🪤','🧱','⛓','🧲','🔫','💣','🧨','🪓','🔪','🗡','⚔️','🛡','🚬','⚰️','🪦','⚱️','🏺','🔮','📿','🧿','💈','⚗️','🔭','🔬','🕳','🩹','🩺','💊','💉','🩸','🧬','🦠','🧫','🧪','🌡','🧹','🧺','🧻','🚽','🚰','🚿','🛁','🛀','🧼','🪥','🪒','🧽','🪣','🧴','🛎','🔑','🗝','🚪','🪑','🛋','🛏','🛌','🧸','🪆','🖼','🪞','🪟','🛍','🛒','🎁','🎈','🎏','🎀','🪄','🪅','🎊','🎉','🎎','🏮','🎐','🧧','✉️','📩','📨','📧','💌','📥','📤','📦','🏷','🪧','📪','📫','📬','📭','📮','📯','📜','📃','📄','📑','🧾','📊','📈','📉','🗒','🗓','📆','📅','🗑','📇','🗃','🗳','🗄','📋','📁','📂','🗂','🗞','📰','📓','📔','📒','📕','📗','📘','📙','📚','📖','🔖','🧷','🔗','📎','🖇','📐','📏','🧮','📌','📍','✂️','🖊','🖋','✒️','🖌','🖍','📝','✏️','🔍','🔎','🔏','🔐','🔒','🔓'],
+  'символы': ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈️','♉️','♊️','♋️','♌️','♍️','♎️','♏️','♐️','♑️','♒️','♓️','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚️','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','㊗️','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕️','🛑','⛔️','📛','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭','❗️','❕','❓','❔','‼️','⁉️','🔅','🔆','〽️','⚠️','🚸','🔱','⚜️','🔰','♻️','✅','🈯️','💹','❇️','✳️','❎','🌐','💠','Ⓜ️','🌀','💤','🏧','🚾','♿️','🅿️','🛗','🈳','🈂️','🛂','🛃','🛄','🛅','🚹','🚺','🚼','🚻','🚮','🎦','📶','🈁','🔣','ℹ️','🔤','🔡','🔠','🆖','🆗','🆙','🆒','🆕','🆓','0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','🔢','#️⃣','*️⃣','⏏️','▶️','⏸','⏯','⏹','⏺','⏭','⏮','⏩','⏪','⏫','⏬','◀️','🔼','🔽','➡️','⬅️','⬆️','⬇️','↗️','↘️','↙️','↖️','↕️','↔️','↪️','↩️','⤴️','⤵️','🔀','🔁','🔂','🔄','🔃','🎵','🎶','➕','➖','➗','✖️','🟰','♾','💲','💱','™️','©️','®️','👁‍🗨','🔚','🔙','🔛','🔝','🔜','〰️','➰','➿','✔️','☑️','🔘','🔴','🟠','🟡','🟢','🔵','🟣','⚫️','⚪️','🟤','🔺','🔻','🔸','🔹','🔶','🔷','🔳','🔲','▪️','▫️','◾️','◽️','◼️','◻️','🟥','🟧','🟨','🟩','🟦','🟪','⬛️','⬜️','🟫','🔈','🔇','🔉','🔊','🔔','🔕','📣','📢','💬','💭','🗯','♠️','♣️','♥️','♦️','🃏','🎴','🀄️','🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛']
+};
 
-(function buildEmojiPicker(){
-  const wrap = $('#edEmojiPicker');
-  COMMON_EMOJIS.forEach(e=>{
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = e;
-    b.onclick = ()=>{
-      if(!editing) return;
-      $('#edEmoji').value = e;
-      editing.item.emoji = e;
+function buildEmojiPicker(){
+  const catsWrap = $('#edEmojiCats');
+  const gridWrap = $('#edEmojiGrid');
+  catsWrap.innerHTML = ''; gridWrap.innerHTML = '';
+  
+  const catNames = Object.keys(EMOJI_CATS);
+  
+  catNames.forEach((cat, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = cat;
+    if(idx === 0) btn.classList.add('active');
+    btn.onclick = () => {
+      catsWrap.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderEmojiGrid(cat);
     };
-    wrap.appendChild(b);
+    catsWrap.appendChild(btn);
   });
-})();
+
+  function renderEmojiGrid(catName){
+    gridWrap.innerHTML = '';
+    EMOJI_CATS[catName].forEach(e => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = e;
+      b.onclick = () => {
+        if(!editing) return;
+        $('#edEmoji').value = e;
+        editing.item.emoji = e;
+      };
+      gridWrap.appendChild(b);
+    });
+  }
+  renderEmojiGrid(catNames[0]);
+}
 
 function openEditor(item, boardId, isNew){
   editing = { item: {...item}, boardId, isNew };
   const it = editing.item;
   const isFolder = it.kind === 'folder';
 
-  $('#edTitle').textContent = isNew
-    ? (isFolder ? 'Новая папка' : 'Новая карточка')
-    : (isFolder ? 'Папка' : 'Карточка');
-
+  $('#edTitle').textContent = isNew ? (isFolder ? 'новая папка' : 'новая карточка') : (isFolder ? 'папка' : 'карточка');
   $('#edLabel').value = it.label || '';
   $('#edSpeak').value = it.speak || '';
   $('#edSpeakRow').style.display = isFolder ? 'none' : '';
   $('#edLangRow').style.display  = isFolder ? 'none' : '';
   $('#edLang').value = it.lang || '';
   $('#edEmoji').value = it.emoji || '';
-  $('#edColor').value = it.color || '#ffffff';
+  
+  // Пункт 3: цвет через палитру и hex
+  const c = it.color || '#ffffff';
+  $('#edColorPick').value = c;
+  $('#edColorHex').value = c;
 
   dlg.showModal();
 }
+
+// Синхронизация палитры и текста
+$('#edColorPick').oninput = e=>{ if(editing){ editing.item.color = e.target.value; $('#edColorHex').value = e.target.value; } };
+$('#edColorHex').oninput = e=>{
+  const val = e.target.value;
+  if(/^#[0-9A-F]{6}$/i.test(val) && editing) { editing.item.color = val; $('#edColorPick').value = val; }
+};
 
 $('#edLabel').oninput = e=>{ if(editing) editing.item.label = e.target.value; };
 $('#edSpeak').oninput = e=>{ if(editing) editing.item.speak = e.target.value; };
 $('#edLang').onchange = e=>{ if(editing) editing.item.lang  = e.target.value; };
 $('#edEmoji').oninput = e=>{ if(editing) editing.item.emoji = e.target.value; };
-$('#edColor').oninput = e=>{ if(editing) editing.item.color = e.target.value; };
 
 $('#edSave').onclick = ()=>{
   if(!editing) return;
@@ -904,48 +785,28 @@ $('#edSave').onclick = ()=>{
 
   const board = state.boards[editing.boardId];
   if(!board){ dlg.close(); editing=null; return; }
+  if(it.kind === 'folder'){ const fb = state.boards[it.boardId]; if(fb) fb.name = it.label; }
 
-  if(it.kind === 'folder'){
-    const fb = state.boards[it.boardId];
-    if(fb) fb.name = it.label;
-  }
-
-  if(editing.isNew){
-    board.items.push(it);
-  } else {
-    const idx = board.items.findIndex(x=>x.id === it.id);
-    if(idx >= 0) board.items[idx] = it;
-  }
-  editing = null;
-  dlg.close();
-  save(); render();
+  if(editing.isNew){ board.items.push(it); } 
+  else { const idx = board.items.findIndex(x=>x.id === it.id); if(idx >= 0) board.items[idx] = it; }
+  
+  editing = null; dlg.close(); save(); render();
 };
-
 $('#edCancel').onclick = ()=>{ editing=null; dlg.close(); };
-
 $('#edDelete').onclick = ()=>{
-  if(!editing) return;
-  if(!confirm('Удалить?')) return;
+  if(!editing || !confirm('удалить?')) return;
   const it = editing.item;
   const board = state.boards[editing.boardId];
   if(board) board.items = board.items.filter(x=>x.id !== it.id);
-  editing = null;
-  dlg.close();
-  pruneBoards();
-  save(); render();
+  editing = null; dlg.close(); pruneBoards(); save(); render();
 };
 
 function pruneBoards(){
-  const reachable = new Set(['root']);
-  const stack = ['root'];
+  const reachable = new Set(['root']); const stack = ['root'];
   while(stack.length){
     const b = state.boards[stack.pop()];
     if(!b) continue;
-    b.items.forEach(it=>{
-      if(it.kind==='folder' && it.boardId && state.boards[it.boardId] && !reachable.has(it.boardId)){
-        reachable.add(it.boardId); stack.push(it.boardId);
-      }
-    });
+    b.items.forEach(it=>{ if(it.kind==='folder' && it.boardId && state.boards[it.boardId] && !reachable.has(it.boardId)){ reachable.add(it.boardId); stack.push(it.boardId); } });
   }
   Object.keys(state.boards).forEach(id=>{ if(!reachable.has(id)) delete state.boards[id]; });
   if(!state.boards[state.current]) state.current='root';
@@ -953,84 +814,43 @@ function pruneBoards(){
 }
 
 /* =========================================================
-   Вкладки
+   ВКЛАДКИ
    ========================================================= */
 function setTab(name){
   document.body.dataset.tab = name;
-  document.querySelectorAll('#bottomNav button').forEach(b=>{
-    b.classList.toggle('active', b.dataset.tab === name);
-  });
-
-  if(name === 'text'){
-    setTimeout(()=>{ $('#typingInput').focus(); }, 60);
-  }
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab === name));
+  if(name === 'text') setTimeout(()=>{ $('#typingInput').focus(); }, 60);
   render();
 }
-
-document.querySelectorAll('#bottomNav button').forEach(b=>{
-  b.addEventListener('click', ()=>{
-    buzz();
-    setTab(b.dataset.tab);
-  });
-});
+document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click', ()=>{ buzz(); setTab(b.dataset.tab); }));
 
 /* =========================================================
-   Вкладка "Текст"
+   ТЕКСТ (КЛАВИАТУРА)
    ========================================================= */
 const typingInput = $('#typingInput');
+function updateTypeLangLabel(){ $('#btnTypeLang').textContent = (state.settings.lang||'ru'); }
 
-function updateTypeLangLabel(){
-  $('#btnTypeLang').textContent = (state.settings.lang||'ru').toUpperCase();
-}
-
-typingInput.addEventListener('input', ()=>{
-  state.typing = typingInput.value;
-  save();
-});
-
-typingInput.addEventListener('keydown', e=>{
-  if((e.ctrlKey || e.metaKey) && e.key==='Enter'){
-    e.preventDefault();
-    doTypeSpeak();
-  }
-});
+typingInput.addEventListener('input', ()=>{ state.typing = typingInput.value; save(); });
+typingInput.addEventListener('keydown', e=>{ if((e.ctrlKey || e.metaKey) && e.key==='Enter'){ e.preventDefault(); doTypeSpeak(); } });
 
 function doTypeSpeak(){
   primeSpeech(); buzz();
   const txt = typingInput.value.trim();
-  if(!txt){ toast('Пусто'); return; }
+  if(!txt){ toast('пусто'); return; }
   speak(txt, state.settings.lang);
-  const b = $('#btnTypeSpeak');
-  b.style.filter = 'brightness(1.25)';
-  setTimeout(()=>{ b.style.filter=''; }, 150);
 }
-
 $('#btnTypeSpeak').onclick = doTypeSpeak;
+
+// Пункт 7: на клавиатуре стираем по одной букве
 $('#btnTypeBackspace').onclick = ()=>{
-  buzz();
-  const v = typingInput.value;
-  if(!v) return;
-  typingInput.value = v.slice(0,-1);
-  state.typing = typingInput.value;
-  save();
-  typingInput.focus();
+  buzz(); const v = typingInput.value; if(!v) return;
+  typingInput.value = v.slice(0,-1); state.typing = typingInput.value; save(); typingInput.focus();
 };
-$('#btnTypeClear').onclick = ()=>{
-  buzz();
-  typingInput.value = '';
-  state.typing = '';
-  save();
-  typingInput.focus();
-};
-$('#btnTypeLang').onclick = ()=>{
-  buzz();
-  state.settings.lang = (state.settings.lang==='en') ? 'ru' : 'en';
-  save(); updateTypeLangLabel();
-  toast('Озвучка: ' + (state.settings.lang==='en' ? 'English' : 'Русский'));
-};
+$('#btnTypeClear').onclick = ()=>{ buzz(); typingInput.value = ''; state.typing = ''; save(); typingInput.focus(); };
+$('#btnTypeLang').onclick = ()=>{ buzz(); state.settings.lang = (state.settings.lang==='en') ? 'ru' : 'en'; save(); updateTypeLangLabel(); toast('озвучка: ' + (state.settings.lang==='en' ? 'english' : 'русский')); };
 
 /* =========================================================
-   Настройки приложения
+   НАСТРОЙКИ ПРИЛОЖЕНИЯ
    ========================================================= */
 function syncSettingsUI(){
   const s = state.settings;
@@ -1038,67 +858,51 @@ function syncSettingsUI(){
   $('#stRate').value = s.rate;
   $('#stPitch').value = s.pitch;
   $('#stFs').value = s.fontScale;
-  $('#stContrast').value = s.contrast;
+  $('#stTheme').value = s.theme;
+  $('#stCustomColorPick').value = s.customBg;
+  $('#stCustomColorHex').value = s.customBg;
   $('#stVibrate').checked = s.vibrate;
   $('#stSpeakTap').checked = s.speakOnTap;
+  $('#stCustomColorRow').style.display = s.theme === 'custom' ? 'flex' : 'none';
 }
 
 $('#stLang').onchange    = e=>{ state.settings.lang = e.target.value; save(); updateTypeLangLabel(); };
 $('#stRate').oninput     = e=>{ state.settings.rate = +e.target.value; save(); };
 $('#stPitch').oninput    = e=>{ state.settings.pitch = +e.target.value; save(); };
 $('#stFs').oninput       = e=>{ state.settings.fontScale = +e.target.value; save(); render(); };
-$('#stContrast').onchange= e=>{ state.settings.contrast = e.target.value; save(); render(); };
-$('#stVibrate').onchange = e=>{ state.settings.vibrate = e.target.checked; save(); };
-$('#stSpeakTap').onchange= e=>{ state.settings.speakOnTap = e.target.checked; save(); };
-$('#stTest').onclick     = ()=>{ primeSpeech(); speak(state.settings.lang==='en' ? 'This is my voice' : 'Это мой голос'); };
 
-/* ---------- экспорт JSON ---------- */
-function download(name, text, type){
-  const blob = new Blob([text], {type: type||'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-}
-
-$('#stExport').onclick = ()=>{
-  const data = JSON.stringify(state, null, 2);
-  download('aac-board-'+new Date().toISOString().slice(0,10)+'.json', data);
-  toast('Экспортировано');
+$('#stTheme').onchange   = e=>{
+  state.settings.theme = e.target.value; save(); render();
+  $('#stCustomColorRow').style.display = e.target.value === 'custom' ? 'flex' : 'none';
 };
 
+$('#stCustomColorPick').oninput = e=>{ state.settings.customBg = e.target.value; $('#stCustomColorHex').value = e.target.value; save(); render(); };
+$('#stCustomColorHex').oninput  = e=>{
+  const val = e.target.value;
+  if(/^#[0-9A-F]{6}$/i.test(val)) { state.settings.customBg = val; $('#stCustomColorPick').value = val; save(); render(); }
+};
+
+$('#stVibrate').onchange = e=>{ state.settings.vibrate = e.target.checked; save(); };
+$('#stSpeakTap').onchange= e=>{ state.settings.speakOnTap = e.target.checked; save(); };
+$('#stTest').onclick     = ()=>{ primeSpeech(); speak(state.settings.lang==='en' ? 'this is my voice' : 'это мой голос'); };
+
+/* ---------- экспорт/импорт ---------- */
+function download(name, text, type){
+  const blob = new Blob([text], {type: type||'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('#stExport').onclick = ()=>{ download('aac-board-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(state, null, 2)); toast('экспортировано'); };
 $('#stImport').onclick = ()=> $('#stImportFile').click();
-
 $('#stImportFile').onchange = async e=>{
-  const f = e.target.files && e.target.files[0];
-  if(!f) return;
+  const f = e.target.files && e.target.files[0]; if(!f) return;
   try{
-    const txt = await f.text();
-    const data = JSON.parse(txt);
-    if(!data || !data.boards || !data.boards.root || !Array.isArray(data.boards.root.items)){
-      toast('Это не файл доски'); return;
-    }
-    if(!confirm('Заменить текущие доски импортированными?')) return;
-
-    state = {
-      version: data.version || 1,
-      settings: Object.assign(defaultState().settings, data.settings||{}),
-      boards: data.boards,
-      current: 'root',
-      history: [],
-      typing: data.typing || ''
-    };
-    typingInput.value = state.typing;
-    pruneBoards();
-    await dbSet('state', state);
-    syncSettingsUI();
-    render();
-    toast('Импортировано');
-  }catch(err){
-    toast('Ошибка импорта: '+err.message);
-  }
+    const txt = await f.text(); const data = JSON.parse(txt);
+    if(!data || !data.boards || !data.boards.root || !Array.isArray(data.boards.root.items)){ toast('это не файл доски'); return; }
+    if(!confirm('заменить текущие доски импортированными?')) return;
+    state = { version: data.version || 1, settings: Object.assign(defaultState().settings, data.settings||{}), boards: data.boards, current: 'root', history: [], typing: data.typing || '' };
+    typingInput.value = state.typing; pruneBoards(); await dbSet('state', state); syncSettingsUI(); render(); toast('импортировано');
+  }catch(err){ toast('ошибка импорта: '+err.message); }
   e.target.value='';
 };
 
@@ -1106,73 +910,59 @@ $('#stPdf').onclick = ()=>{
   const b = currentBoard();
   const cells = b.items.map(it=>{
     const pic = it.emoji ? `<div class="e">${esc(it.emoji)}</div>` : '';
-    const style = it.color
-      ? `background:${it.color};color:${contrastText(it.color)};`
-      : '';
+    const style = it.color ? `background:${it.color};color:${contrastText(it.color)};` : '';
     return `<div class="c" style="${style}">${pic}<div class="l">${esc(it.label||'')}</div></div>`;
   }).join('');
-
-  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<title>${esc(b.name)}</title>
-<style>
-@page{size:A4;margin:10mm}
-body{font-family:'Apple Color Emoji', system-ui, sans-serif;color:#111;margin:0}
-h1{font-size:18pt;margin:0 0 6mm}
-.g{display:grid;grid-template-columns:repeat(${b.cols},1fr);gap:3mm}
-.c{border:1px solid #888;border-radius:3mm;padding:2mm;min-height:22mm;
-   display:flex;flex-direction:column;align-items:center;justify-content:center;
-   break-inside:avoid;page-break-inside:avoid;text-align:center}
-.e{font-family:'Apple Color Emoji', sans-serif; font-size:16pt;line-height:1}
-.l{font-family:system-ui, sans-serif; font-size:9pt;margin-top:1mm}
-</style></head><body>
-<h1>${esc(b.name)}</h1>
-<div class="g">${cells}</div>
-<script>window.onload=function(){setTimeout(function(){print();},250)}<\/script>
-</body></html>`;
-
-  const w = window.open('', '_blank');
-  if(!w){ toast('Разреши всплывающие окна для PDF'); return; }
-  w.document.open(); w.document.write(html); w.document.close();
-};
-
-$('#stReset').onclick = async ()=>{
-  if(!confirm('Удалить все доски и настройки? Это необратимо. Сначала сделай экспорт JSON.')) return;
-  state = defaultState();
-  await dbSet('state', state);
-  unlocked=false; moveMode=false; phrase='';
-  typingInput.value = '';
-  syncSettingsUI();
-  render();
-  toast('Сброшено');
+  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(b.name)}</title>
+<style>@page{size:A4;margin:10mm}body{font-family:'Apple Color Emoji',system-ui,sans-serif;color:#111;margin:0}h1{font-size:18pt;margin:0 0 6mm}.g{display:grid;grid-template-columns:repeat(${b.cols},1fr);gap:3mm}.c{border:1px solid #888;border-radius:3mm;padding:2mm;min-height:22mm;display:flex;flex-direction:column;align-items:center;justify-content:center;break-inside:avoid;page-break-inside:avoid;text-align:center}.e{font-family:'Apple Color Emoji',sans-serif;font-size:16pt;line-height:1}.l{font-family:system-ui,sans-serif;font-size:9pt;margin-top:1mm;text-transform:lowercase;}</style></head><body>
+<h1>${esc(b.name)}</h1><div class="g">${cells}</div><script>window.onload=function(){setTimeout(function(){print();},250)}<\/script></body></html>`;
+  const w = window.open('', '_blank'); if(!w){ toast('разреши всплывающие окна'); return; } w.document.open(); w.document.write(html); w.document.close();
 };
 
 /* =========================================================
-   Старт
+   СБРОС С ПОДТВЕРЖДЕНИЕМ (ПУНКТ 11)
+   ========================================================= */
+const dlgReset = $('#dlgReset');
+let resetTaps = 0;
+
+$('#stReset').onclick = ()=>{ if(confirm('вы уверены, что хотите удалить все доски и настройки?')){ resetTaps = 0; $('#btnResetTap').textContent = 'нажми 5 раз для сброса'; dlgReset.showModal(); } };
+$('#btnResetCancel').onclick = ()=>{ dlgReset.close(); };
+
+$('#btnResetTap').onclick = async ()=>{
+  buzz(); resetTaps++;
+  if(resetTaps >= 5){
+    state = defaultState();
+    await dbSet('state', state);
+    unlocked=false; moveMode=false; phrase='';
+    typingInput.value = '';
+    syncSettingsUI();
+    render();
+    dlgReset.close();
+    toast('сброшено');
+  } else {
+    $('#btnResetTap').textContent = `ещё ${5 - resetTaps} нажатий...`;
+  }
+};
+
+/* =========================================================
+   СТАРТ
    ========================================================= */
 (async function boot(){
   try{
     const saved = await dbGet('state');
     if(saved && saved.boards && saved.boards.root){
       const d = defaultState();
-      state = {
-        version: saved.version || 1,
-        settings: Object.assign(d.settings, saved.settings||{}),
-        boards: saved.boards,
-        current: saved.boards[saved.current] ? saved.current : 'root',
-        history: [],
-        typing: saved.typing || ''
-      };
+      state = { version: saved.version || 1, settings: Object.assign(d.settings, saved.settings||{}), boards: saved.boards, current: saved.boards[saved.current] ? saved.current : 'root', history: [], typing: saved.typing || '' };
     }
   }catch(e){ /* первый запуск */ }
 
   typingInput.value = state.typing || '';
+  buildEmojiPicker(); // Инициализация пикера
   syncSettingsUI();
   render();
   setTab('boards');
 
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  }
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 })();
 </script>
 </body>
