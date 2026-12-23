@@ -1,4 +1,4 @@
-const CACHE = 'aac-v3.1';
+const CACHE = 'aac-v3.2';
 const ASSETS = [
   './',
   './index.html',
